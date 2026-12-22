@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+import gsap from 'gsap'
 import type {ImageMedia, Project, VideoMedia} from '../lib/content'
 import LiveVideo from './LiveVideo.vue'
 
@@ -55,6 +56,47 @@ const cards = computed(() =>
 function next(card: {project: Project; visuals: Visual[]; index: number}): void {
   show(card.project.id, (card.index + 1) % card.visuals.length)
 }
+
+/**
+ * Parallax on the phone: each image drifts against the scroll, so it moves more slowly than its card. A card's position
+ * from the middle of the row sets its drift, and the drift eases toward that position every frame, so the motion keeps
+ * flowing after a flick rather than stopping dead. Reduced motion turns it off.
+ */
+const trackEl = ref<HTMLElement | null>(null)
+const SMOOTHING = 10 // how fast the drift catches up, per second: higher is snappier
+const drift = new Map<HTMLElement, number>()
+let phone: MediaQueryList | null = null
+
+function tickDrift(_time: number, deltaMs: number): void {
+  const track = trackEl.value
+  if (!track || !phone?.matches) return
+  const cards = Array.from(track.querySelectorAll<HTMLElement>('.home-carousel-card'))
+  const row = track.getBoundingClientRect()
+  const middle = row.left + row.width / 2
+  // Read every card before writing any: alternating reads and writes would recalculate the style once per card.
+  const targets = cards.map((card) => {
+    const r = card.getBoundingClientRect()
+    return gsap.utils.clamp(-1, 1, (r.left + r.width / 2 - middle) / row.width)
+  })
+  const ease = 1 - Math.exp(-(deltaMs / 1000) * SMOOTHING)
+  cards.forEach((card, i) => {
+    const before = drift.get(card) ?? 0
+    const after = before + ((targets[i] ?? 0) - before) * ease
+    if (Math.abs(after - before) < 0.0005) return
+    drift.set(card, after)
+    card.style.setProperty('--drift', after.toFixed(4))
+  })
+}
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  phone = window.matchMedia('(max-width: 899px)')
+  gsap.ticker.add(tickDrift)
+})
+
+onBeforeUnmount(() => {
+  gsap.ticker.remove(tickDrift)
+})
 </script>
 
 <template>
@@ -67,7 +109,7 @@ function next(card: {project: Project; visuals: Visual[]; index: number}): void 
       </p>
     </div>
 
-    <ul class="home-carousel-track" data-lenis-prevent-horizontal>
+    <ul ref="trackEl" class="home-carousel-track" data-lenis-prevent-horizontal>
       <li v-for="card in cards" :key="card.project.id" class="home-carousel-card">
         <div class="home-carousel-frame">
           <div :key="`${card.project.id}-${card.index}`" class="home-carousel-media">
