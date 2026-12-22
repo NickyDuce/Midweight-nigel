@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Licensed fonts. Files live in public/fonts. The TWK Lausanne 100 weight is not included yet. */
+@font-face {
+  font-family: 'TWK Lausanne';
+  src: url('/fonts/TWKLausanne-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TWK Lausanne';
+  src: url('/fonts/TWKLausanne-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Clarenville Trial VAR';
+  src: url('/fonts/ClarenvilleTrial-200.woff2') format('woff2');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Clarenville Trial VAR';
+  src: url('/fonts/ClarenvilleTrial-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Brand tokens from the Figma file. */
+@theme {
+  --font-sans: 'TWK Lausanne', Helvetica, Arial, sans-serif;
+  --font-display: 'Clarenville Trial VAR', Georgia, serif;
+
+  --color-cocoa: #362217;
+  --color-cocoa-deep: #150a04;
+  --color-cocoa-mid: #6b5b50;
+  --color-cocoa-light: #8b7b6e;
+  --color-grey: #f3f3f3;
+  --color-chip: #a0938d;
+  --color-pink: #fdc4d0;
+  --color-mint: #b1ff9c;
+  --color-yellow: #ffe69c;
+  --color-red: #ff2427;
+}
+
+/* The WebGL canvas shows only in gl mode. */
+canvas[data-scene] {
+  display: none;
+}
+html[data-mode='gl'] canvas[data-scene] {
+  display: block;
+}
+
+/* Lenis smooth scroll: its recommended base styles. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}

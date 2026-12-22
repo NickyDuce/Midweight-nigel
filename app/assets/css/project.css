@@ -1,0 +1,814 @@
+/*
+ * Project page. Desktop follows the 1500 px Figma frame: a 350 px information column on the left,
+ * and a vertical media scroller 597 px wide that starts 10 px past the frame's centre line.
+ * The page is one screen tall; only the scroller moves. Shared pieces (the Music Player button and
+ * the brand tokens) come from home.css and main.css.
+ */
+
+.project {
+  --frame: min(100vw, 1500px);
+  --edge: 20px;
+  --col-step: calc((var(--frame) - 2 * var(--edge) - 11 * 20px) / 12 + 20px);
+  --radius: 10px;
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Left column: 350 px wide. Each block sits at its Figma position, measured from the top of the page. */
+.project-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--edge);
+  width: 350px;
+}
+
+.project-side > * {
+  position: absolute;
+  left: 0;
+  width: 350px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/*
+ * The navigation is the home page's bar, veil and drop-down from home.css, unchanged, so it is the same size
+ * on every page. The project column sits 24 px lower to clear the 41 px bar and its 8 px gap.
+ */
+
+/* Above the veil, so the music player stays sharp while the navigation is open. */
+/*
+ * The project card is an accordion, as in the Figma frames. The card background is #fafafa, 356 px wide, 20 px in.
+ * Closed it is 78 px tall and sits at 367 px. Open it is 283 px tall and sits at 359 px. The title row stays at 391 px
+ * in both states, so only the background moves when the card opens. The plus is white closed and blue open.
+ */
+.project-card {
+  position: absolute;
+  top: 367px;
+  left: 0;
+  width: 356px;
+  height: 78px;
+  background: #fafafa;
+  transition: top 320ms ease, height 320ms ease;
+}
+
+.project-side.is-open .project-card {
+  top: 359px;
+  height: 283px;
+}
+
+/* The title row: the plus circle 18 px in, the title 59 px in, both at 391 px from the top, as in the frame. */
+.project-heading {
+  position: absolute;
+  left: 18px;
+  top: 391px;
+  width: 320px;
+  height: 30px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+}
+
+.project-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #000;
+  text-align: left;
+  cursor: pointer;
+}
+
+.project-head:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.project-plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  transition: background-color 320ms ease;
+}
+
+.project-plus img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.project-side.is-open .project-plus {
+  background: #a2e3ff;
+}
+
+.project-title {
+  font: inherit;
+  color: #000;
+}
+
+/* The synopsis sits 505 px from the top, 17 px in, at 60% black. It shows only while the card is open. */
+.project-synopsis {
+  position: absolute;
+  left: 17px;
+  top: 505px;
+  width: 321px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+  color: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms ease, visibility 320ms ease;
+}
+
+.project-side.is-open .project-synopsis {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Layout toggle: two grey buttons, 179 px and 169 px wide, 263 px from the top. */
+.view-toggle {
+  top: 287px;
+  height: 19px;
+  display: grid;
+  grid-template-columns: 179px 169px;
+  column-gap: 2px;
+}
+
+.view-toggle button {
+  height: 19px;
+  padding: 0;
+  border: 0;
+  background: var(--color-grey);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 19px;
+  color: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+
+.view-toggle button:hover,
+.view-toggle button:focus-visible,
+.view-toggle button[aria-pressed='true'] {
+  color: #000;
+}
+
+/* Metadata: grey rows, 19 px tall with 2 px between them (21 px a row), from 287 px down, as in the frame. */
+.project-meta {
+  top: 287px;
+  margin: 0;
+}
+
+.meta-row {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  align-items: center;
+  height: 19px;
+  margin-bottom: 2px;
+  padding-left: 14px;
+  background: var(--color-grey);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+  color: #000;
+}
+
+.meta-row dt {
+  opacity: 0.5;
+}
+
+.meta-row dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-row dd a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/*
+ * Footer: the pager and the copyright, centred in a 295 px column 29 px in from the page edge, 18 px above the
+ * bottom edge (951 px down on a 1000 px screen), as in the frame. It has no grey.
+ */
+.project-footer {
+  left: 9px;
+  bottom: 18px;
+  width: 295px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+  color: #000;
+}
+
+.pager {
+  display: flex;
+  gap: 10px;
+}
+
+.pager a {
+  color: inherit;
+  transition: opacity 300ms ease;
+}
+
+.pager-prev {
+  opacity: 0.5;
+}
+
+.pager a:hover,
+.pager a:focus-visible {
+  opacity: 1;
+}
+
+.project-footer .copy {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/*
+ * Viewer: the image container, from the frame. It sits on #fafafa from the frame's 41.67% plus 14 px to the right edge.
+ * The image is centred vertically in the viewer, so it stays in view on any desktop window height. It is 750 px tall,
+ * and shrinks only on windows under 916 px, keeping 83 px clear above and below so the navigation and Site Controls
+ * never overlap it. When the project card opens, it lifts 11 px. The pills are placed from the image's
+ * centred position.
+ */
+.viewer {
+  --media-h: min(750px, calc(100% - 166px));
+  --media-gap: calc((100% - var(--media-h)) / 2);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: calc(var(--frame) * 5 / 12 + 14px);
+  background: #fafafa;
+}
+
+/* On a wide screen the track takes no box, so the viewer keeps its place. On a phone it is the scroll range (see below). */
+.viewer-track {
+  display: contents;
+}
+
+/* The image is 740 by 750 px, 700 px from the frame's left edge, centred vertically. It lifts 11 px when the card opens. */
+.viewer-media {
+  position: absolute;
+  top: var(--media-gap);
+  left: 61px;
+  width: 740px;
+  height: var(--media-h);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-grey);
+  transition: transform 320ms ease;
+}
+
+.viewer.is-lifted .viewer-media {
+  transform: translateY(-11px);
+}
+
+.viewer-media .live-video,
+.viewer-media mux-player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The pagination dots show on a phone only, in place of the ruler (the mobile block below). */
+.viewer-media .viewer-dots {
+  display: none;
+}
+
+.viewer-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * The detail pills: frost glass, 26 px high, 5 px apart, at 740 px from the left. They sit 124 px above the image's
+ * bottom edge, as in the frame, so they are placed from the image's centred position. Each pill is 92 px wide at least,
+ * and the completion pill is wider with its text.
+ */
+.viewer-details {
+  position: absolute;
+  left: calc(var(--frame) / 12 - 24px);
+  bottom: calc(var(--media-gap) + 124px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.viewer-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 26px;
+  min-width: 92px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: rgba(13, 13, 15, 0.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+a.viewer-pill {
+  transition: background-color 300ms ease;
+}
+
+a.viewer-pill:hover,
+a.viewer-pill:focus-visible {
+  background: rgba(13, 13, 15, 0.35);
+}
+
+/*
+ * The directional hover: a light white circle grows from the edge the pointer came in at, and shrinks back toward the
+ * edge it leaves by (scripts/directional-hover.ts sets where). It sits under the pill's text. Mouse only.
+ */
+.viewer-pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.viewer-pill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--hover-x, 50%);
+  top: var(--hover-y, 50%);
+  width: var(--hover-size, 200%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.7s cubic-bezier(0.625, 0.05, 0, 1);
+  pointer-events: none;
+}
+
+.viewer-pill.is-hot::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/*
+ * The scroll ruler, from the Osmo Supply resource. It is a frost glass rail of ticks, 32 by 100 px, on the image's left
+ * edge at its middle, as in the phone frame. The ticks run down the rail, and the one at the visual's place in the
+ * project is the accent. A press or a drag on the rail moves to that point of the project, and the arrow keys step
+ * through the visuals. The rail fades when nothing has moved for a moment.
+ */
+.scroll-ruler {
+  --scroll-ruler-color: #fff;
+  --scroll-ruler-accent: #a2e3ff;
+  position: absolute;
+  top: 50%;
+  left: 26px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 32px;
+  height: 100px;
+  margin-top: -50px;
+  padding-left: 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--scroll-ruler-color);
+  font-size: 12px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 0.6s ease;
+}
+
+.scroll-ruler[data-scroll-ruler-status="idle"] {
+  opacity: 0.4;
+}
+
+.scroll-ruler:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 3px;
+}
+
+.scroll-ruler__list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: 100%;
+}
+
+.scroll-ruler__tick {
+  width: 0.75em;
+  height: 1px;
+  opacity: 0.3;
+  transform-origin: 0% 50%;
+  background-color: currentColor;
+}
+
+.scroll-ruler__tick[data-scroll-ruler-size="mid"] {
+  width: 1.125em;
+}
+
+.scroll-ruler__tick[data-scroll-ruler-size="major"] {
+  width: 1.5em;
+}
+
+.scroll-ruler__tick[data-scroll-ruler-status="passed"] {
+  opacity: 0.9;
+}
+
+.scroll-ruler__tick[data-scroll-ruler-status="current"] {
+  opacity: 1;
+  background-color: var(--scroll-ruler-accent);
+}
+
+/* A visual comes in over the pace the scroll speed sets: it fades in and slides 24 px from the way it is going. */
+.viewer-visual {
+  position: absolute;
+  inset: 0;
+  animation: viewer-in var(--pace, 600ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 24px));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-pill::before,
+  .project-card,
+  .project-plus,
+  .project-synopsis,
+  .viewer-media {
+    transition: none;
+  }
+
+  .viewer-visual {
+    animation: none;
+  }
+
+  .scroll-ruler {
+    transition: none;
+  }
+}
+
+/* Scroller: the media column, from the frame's centre line plus 10 px, full height. */
+.project-scroller {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--frame) / 2 + 10px);
+  width: min(597px, calc(var(--frame) / 2 - 30px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.project-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.project-scroller:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 4px;
+}
+
+/* A loop is the whole project list once. Blocks and loops are spaced 20 px apart, the Figma gap. */
+.loop {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 20px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Grid projects show two columns of the same tiles when the view is Current Layout. */
+.block--grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.tile {
+  margin: 0;
+}
+
+.tile-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio, 1);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-grey);
+}
+
+.tile-media img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-media--video {
+  aspect-ratio: 16 / 9;
+}
+
+.tile-media--video mux-player {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  --media-object-fit: cover;
+}
+
+/* Section text in a sections project: a heading and its body, full width even in a grid block. */
+.tile-text {
+  max-width: 420px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+  color: #000;
+}
+
+.block--grid .tile-text {
+  grid-column: 1 / -1;
+}
+
+.tile-heading {
+  margin: 0 0 6px;
+  font-weight: 300;
+}
+
+.tile-body {
+  margin: 0;
+}
+
+.tile-caption {
+  margin: 9px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+  color: #000;
+}
+
+/*
+ * Below 900 px: the phone layout of the Figma mobile frame (node 179:625), 390 px wide. The project card is a centred
+ * accordion: its title row sits 24 px down, and its synopsis shows at the foot when it opens. The detail pills sit in a
+ * row above the image, which is 360 px tall and 12 px in from each side. The scroll ruler is on the image's left, a third
+ * of the way down, and a horizontal swipe on the image steps through its visuals. The site's bar and Site Controls stay
+ * as they are. The open project fills the screen: the title row stays put, and the image scrolls in its own track, so the
+ * page itself does not scroll.
+ */
+@media (max-width: 899px) {
+  .project {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .project-side {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    flex: none;
+    width: min(314px, calc(100% - 76px));
+    margin: 109px auto 0;
+    display: flex;
+    flex-direction: column;
+    background: #fafafa;
+    border-radius: 20px;
+    /* The card drops from its top edge when it opens or closes. Its height is driven by the timeline in ProjectCollection.vue. */
+    transform-origin: 50% 0;
+  }
+
+  .project-side.is-open {
+    justify-content: space-between;
+  }
+
+  .project-side > * {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    margin: 0;
+  }
+
+  .project-card {
+    display: none;
+  }
+
+  /* The title row is 44 px: 12 px above and below the button, which sits in its middle, and 22 px in from the card's edge,
+     the synopsis's inset. The open card keeps this row, so the title does not move when the card opens. */
+  .project-heading {
+    height: auto;
+    padding: 12px 22px;
+  }
+
+  .project-head {
+    height: auto;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .project-plus {
+    width: 20px;
+    height: 20px;
+  }
+
+  .project-plus img {
+    width: 10px;
+    height: 10px;
+  }
+
+  .project-title {
+    font-size: 12px;
+  }
+
+  .project-synopsis {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    margin: auto 22px 26px;
+    font-size: 12px;
+    opacity: 1;
+    visibility: visible;
+    display: none;
+  }
+
+  .project-side.is-open .project-synopsis {
+    display: block;
+  }
+
+  /* The track fills the rest of the screen below the title row, and scrolls on its own with its scrollbar hidden. Its top sits
+     17 px below the title row, so the pill row (42 px above the card) starts 17 px below it. ProjectViewer.vue sets the spacer
+     after the card: the room the track scrolls through the visuals and the drop. A project with one visual has no spacer. */
+  .viewer-track {
+    display: block;
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    margin-top: 17px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .viewer-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .viewer-track::after {
+    content: '';
+    display: block;
+    height: var(--spacer, 0px);
+  }
+
+  /* The image card, 366 by 360 px, 12 px in from each side. It holds 42 px down the track, so the pill row (42 px above it)
+     sits at the track's top edge. The band of #fafafa runs 24 px above it and 40 px below. */
+  .viewer {
+    position: sticky;
+    top: 42px;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    height: 360px;
+    margin: 0 12px;
+    background: none;
+    isolation: isolate;
+  }
+
+  .viewer::before {
+    content: '';
+    position: absolute;
+    top: -24px;
+    bottom: -40px;
+    left: -12px;
+    right: -12px;
+    z-index: -1;
+    background: #fafafa;
+  }
+
+  .viewer-media {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    border-radius: 20px;
+    touch-action: pan-y;
+  }
+
+  .viewer.is-lifted .viewer-media {
+    transform: none;
+  }
+
+  /* The scroll ruler: a frost rail 32 by 100 px, a third of the way down the image's left side, as in the frame. On a phone
+     it is hidden, and the pagination dots below take its place. */
+  .viewer-ruler {
+    display: none;
+    top: 138px;
+    left: 26px;
+    margin-top: 0;
+  }
+
+  /* The pagination on a phone: the home page's pill of dots, on the same row as the Menu (41 px high, 84 px up from the
+     bottom of the screen) and 24 px in from the left, which is the image's 12 px inset plus 12 px of padding. Fixed to the
+     screen so it stays clear of the menu items, which are fixed too. */
+  .viewer-media .viewer-dots {
+    display: flex;
+    position: fixed;
+    left: 24px;
+    bottom: 84px;
+    z-index: 2;
+    height: 41px;
+    margin: 0;
+    transform: none;
+  }
+
+  /* The detail pills: a row 25 px high above the image, 35 px in, as in the frame. */
+  .viewer-details {
+    top: -42px;
+    left: 35px;
+    bottom: auto;
+    right: auto;
+    z-index: 2;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .viewer-pill {
+    height: 25px;
+    min-width: 0;
+    padding: 0 9px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+}

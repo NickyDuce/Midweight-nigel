@@ -1,0 +1,433 @@
+/*
+ * About page, from the Figma frames 174:1581 (default) and 174:1526 (active), laid out on their 1500 x 1000 frame.
+ * Vertical positions are the frame's own, as shares of the height: the heading starts at 23.3% and the card row at 53.8%.
+ * Closed cards are 96 px tall and open cards 335 px, and the row stays put when a card opens.
+ * The first card is 350 px wide for the video; the other two are 414 px. Cards sit 20 px apart.
+ * All type is 15 px, except the heading and the availability line, which keep the sizes in the frame.
+ */
+
+.about {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  color: #000;
+  /* The plus circle: white at rest, blue when open or hovered. The cards stay grey in every state. */
+  --about-circle-rest: #fff;
+  --about-circle-open: #a2e3ff;
+  --about-card: #fafafa;
+}
+
+/*
+ * Desktop: the navigation lines up with the shell. Its name pill sits level with Lets Connect at the top, and 20 px in
+ * from the left, in line with the footer's copyright. Below 900 px the mobile shell has its own wordmark.
+ */
+@media (min-width: 900px) {
+  .about {
+    --edge: 20px;
+  }
+
+  .about .site-nav {
+    top: 25px;
+    left: var(--edge);
+  }
+}
+
+.about-heading {
+  position: absolute;
+  top: 23.3%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+
+.about-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: normal;
+}
+
+.about-availability {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 12px;
+  line-height: normal;
+  opacity: 0.6;
+}
+
+/* The row of cards, centred, 53.8% down the page. */
+.about-accordion {
+  position: absolute;
+  top: 53.8%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+}
+
+/* A card: grey in every state, 20 px corners, 96 px closed. */
+.about-item {
+  position: relative;
+  flex: 0 0 414px;
+  width: 414px;
+  height: 96px;
+  overflow: hidden;
+  background: var(--about-card);
+  border-radius: 20px;
+  transition: height 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.about-item.is-media {
+  flex-basis: 350px;
+  width: 350px;
+}
+
+/* The directional hover: a light tint of the blue grows from the edge the pointer came in at, and shrinks back toward
+   the edge it leaves by (about.vue sets where, and how wide). It sits under the card's content. Mouse only: a touch
+   never sets is-hot. */
+.about-item {
+  isolation: isolate;
+}
+
+.about-item::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--hover-x, 50%);
+  top: var(--hover-y, 50%);
+  width: var(--hover-size, 200%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--about-circle-open) 30%, transparent);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.7s cubic-bezier(0.625, 0.05, 0, 1);
+  pointer-events: none;
+}
+
+.about-item.is-hot::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.about-item.is-open {
+  height: 335px;
+}
+
+/* Hovering the card turns its circle blue. Touch screens have no hover, so it only applies to fine pointers. */
+@media (hover: hover) and (pointer: fine) {
+  .about-item:hover .about-item-icon {
+    background: var(--about-circle-open);
+  }
+}
+
+/* The header: the plus circle and the heading, 32 px from the top of the card. */
+.about-item-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  margin: 32px 0 0;
+  padding: 0 16px 0 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.about-item-top:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+/* The circle holds the plus icon. Its colour changes with the card's state. */
+.about-item-icon {
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--about-circle-rest);
+  transition: background-color 0.3s ease;
+}
+
+.about-item.is-open .about-item-icon {
+  background: var(--about-circle-open);
+}
+
+.about-item-icon img {
+  display: block;
+}
+
+.about-item-title {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 30px;
+  white-space: nowrap;
+}
+
+/* The content sits over the card and only shows once the card has opened. Clicks pass through it. */
+.about-item-content {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+
+.about-item.is-open .about-item-content {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.2s;
+}
+
+/* The first card's video: 277 x 246, 10 px corners, 69 px below the card's top. */
+.about-item-video {
+  position: absolute;
+  top: 69px;
+  left: 50%;
+  width: 277px;
+  height: 246px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-radius: 10px;
+  pointer-events: auto;
+}
+
+.about-item-video mux-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+
+/* The text cards: 321 px wide, 59 px in from the card's left, 179 px below its top. */
+.about-item-body {
+  position: absolute;
+  top: 179px;
+  left: 59px;
+  width: 321px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+.about-item-body p {
+  margin: 0;
+}
+
+.about-item-body p + p {
+  margin-top: 1em;
+}
+
+/* Between 900 and 1260 px the three cards share the width. */
+@media (max-width: 1260px) and (min-width: 900px) {
+  .about-accordion {
+    left: 24px;
+    right: 24px;
+    gap: 16px;
+    padding: 0;
+  }
+
+  .about-item,
+  .about-item.is-media {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .about-item-video {
+    width: min(277px, calc(100% - 36px));
+  }
+
+  .about-item-body {
+    right: 18px;
+    width: auto;
+  }
+}
+
+/*
+ * Mobile, below 900 px: the frame 178:114 (393 wide). Positions are the frame's own, measured from the top of the page:
+ * the heading 107 px down and the card column 219 px down. The cards are centred. A closed card is 212 by 42 px and the
+ * open text card 314 by 253 px, with 20 px between cards. The heading is 14 px, the availability line 10 px and the
+ * cards 12 px, as in the frame.
+ */
+@media (max-width: 899px) {
+  .about {
+    height: auto;
+    /* Half a screen taller than the viewport, so the page has room to scroll past the cards. */
+    min-height: 150vh;
+    overflow: visible;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .about-heading {
+    position: absolute;
+    top: 107px;
+    left: 0;
+    right: 0;
+    gap: 5px;
+  }
+
+  .about-title {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .about-availability {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .about-accordion {
+    position: absolute;
+    top: 219px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 0;
+  }
+
+  .about-item,
+  .about-item.is-media {
+    flex: none;
+    width: 212px;
+    height: 42px;
+    padding-bottom: 0;
+  }
+
+  .about-item.is-open {
+    width: 314px;
+    height: 253px;
+  }
+
+  /* The header is placed absolutely, so the frame's offsets hold. When a card opens its icon and title move down 13 px. */
+  .about-item-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  .about-item-icon {
+    position: absolute;
+    top: 11px;
+    left: 16px;
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .about-item.is-open .about-item-icon {
+    top: 24px;
+    left: 15.5px;
+  }
+
+  /* The plus sits at about 40% of the circle, estimated from the frame. */
+  .about-item-icon img {
+    width: 8px;
+    height: 8px;
+  }
+
+  .about-item-title {
+    position: absolute;
+    top: 14px;
+    left: 44px;
+    font-size: 12px;
+    line-height: normal;
+  }
+
+  .about-item.is-open .about-item-title {
+    top: 27px;
+    left: 43.5px;
+  }
+
+  .about-item-content {
+    position: absolute;
+    inset: 0;
+    display: none;
+    padding: 0;
+    pointer-events: auto;
+  }
+
+  .about-item.is-open .about-item-content {
+    display: block;
+  }
+
+  .about-item-body {
+    position: absolute;
+    top: 165px;
+    left: 22px;
+    width: 262px;
+    margin: 0;
+    font-size: 12px;
+    line-height: normal;
+  }
+
+  /* The video card is the same size as the text card. The player fills it below the header, 18 px in from each side. */
+  .about-item.is-media .about-item-content {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+  }
+
+  .about-item-video {
+    position: absolute;
+    top: 58px;
+    right: 18px;
+    bottom: 18px;
+    left: 18px;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    margin: 0;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-item::before,
+  .about-item,
+  .about-item-icon,
+  .about-item-content {
+    transition: none;
+  }
+}

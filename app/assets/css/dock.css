@@ -1,0 +1,380 @@
+/*
+ * Desktop shell, on every page: the Lets Connect menu at the top right, the Site Controls menu at the bottom right with
+ * the music player in it, the About panel above that menu on the home page, the footer line, and the frost behind them
+ * while anything is open. Positions come from the Figma desktop frame (node 163:1450), measured from the frame's top
+ * left corner. The frame is --frame wide and centred, so the shell lines up with the page grid on wide screens. Mobile
+ * is not designed.
+ */
+.shell {
+  --frame: min(100vw, 1500px);
+  --edge: 20px;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  pointer-events: none;
+}
+
+.shell-frame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: var(--frame);
+  transform: translateX(-50%);
+}
+
+/* ---- Menus ---- */
+
+/* A menu is as tall as the core bar, 41 px. At rest it is its toggle: the circle with the plus, and the label. Its
+   items step out below it (or above it, for Site Controls): 6 px from the toggle, then 3 px apart. Each pill's width
+   comes from its content, with the core bar's padding. The motion (scripts/dock-goo.ts) sets the widths and places
+   the pills, and draws the liquid bridge between the pills in the same row. */
+.dock {
+  --shape: var(--color-grey);
+  --active: #a2e3ff;
+  --item: #fafafa;
+  position: absolute;
+  right: var(--edge);
+  width: 153px; /* until the motion has measured the content */
+  height: 41px;
+  pointer-events: auto;
+}
+
+.dock--connect {
+  top: 25px;
+}
+
+.dock--controls {
+  bottom: 18px;
+  --active: #f26e0e;
+  --item: var(--color-grey);
+}
+
+/* The bridge: one path for the label's neck, one for the items' necks. Each takes the colour of what it joins. */
+.dock__bridge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dock__path {
+  transition: fill 300ms ease;
+}
+
+.dock__path--label {
+  fill: var(--shape);
+}
+
+.dock__path--items {
+  fill: var(--item);
+}
+
+.dock.is-open .dock__path--label {
+  fill: var(--active);
+}
+
+/* The pills: each is absolutely placed at the menu's top left, and the motion moves it with transform. */
+.dock__pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  height: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dock__pill--icon {
+  width: 41px;
+  background: var(--shape);
+  transition: background-color 300ms ease;
+}
+
+.dock__pill--icon img {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.dock__pill--label {
+  background: var(--shape);
+  transition: background-color 300ms ease;
+}
+
+.dock.is-open .dock__pill--icon,
+.dock.is-open .dock__pill--label {
+  background: var(--active);
+}
+
+/* The toggle is the head row: it takes the clicks over the circle and the label. */
+.dock__toggle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 41px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* When open the circle sits 16 px left of the stack, so the toggle reaches that far to keep it hoverable. */
+.dock__toggle::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 0;
+  width: 16px;
+  height: 41px;
+}
+
+.dock__toggle:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+.dock__text {
+  display: block;
+}
+
+/* The items. Their opacity and place come from the motion. They take clicks only while the menu is open. */
+.dock__item {
+  background: var(--item);
+  opacity: 0;
+}
+
+.dock.is-open .dock__item {
+  pointer-events: auto;
+}
+
+/* An item's link or button. Its text is centred in the pill, both ways. */
+.dock__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dock__link:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.dock__link.is-disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Email and Copied share one cell, so the pill is as wide as the longer word and does not change when the text does. */
+.dock__stack {
+  display: grid;
+}
+
+.dock__stack > span {
+  grid-area: 1 / 1;
+}
+
+.dock__stack > .is-hidden {
+  visibility: hidden;
+}
+
+/* The music player fills its pill. Its cover and its title line sit on the pill's middle line, not the 30 px line. */
+.dock__item .player-cover {
+  top: 8.5px;
+}
+
+.dock__item .player-marquee {
+  height: 41px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock__path,
+  .dock__pill,
+  .dock__item {
+    transition: none;
+  }
+}
+
+/* ---- About panel ---- */
+
+/* White, 356 by 283 px, on the left of the frame. Its bottom sits 118 px above the frame's bottom, so it clears the
+   Site Controls stack: the music player's pill tops out 106 px up, and the panel keeps 12 px above it. Closed, it is
+   wiped away and hidden. AboutPanel.vue runs the opening and closing in GSAP. */
+.about-panel {
+  position: absolute;
+  left: var(--edge);
+  bottom: 118px;
+  box-sizing: border-box;
+  width: 356px;
+  height: 283px;
+  border-radius: 20px;
+  background: #fff;
+  visibility: hidden;
+  clip-path: inset(100% 0% 0% 0%);
+  pointer-events: none;
+}
+
+.about-panel.is-open {
+  pointer-events: auto;
+}
+
+.about-panel__label,
+.about-panel__copy {
+  position: absolute;
+  left: 37px;
+  margin: 0;
+  color: #000;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.about-panel__label {
+  top: 37px;
+}
+
+.about-panel__copy {
+  top: 131px;
+  right: 37px;
+  opacity: 0.6;
+}
+
+/* The Work list in the panel: the pager on the label's line. The rows and the visual box keep their places (home.css). */
+.about-panel .work-pager {
+  left: 37px;
+  top: 37px;
+  height: 14px;
+  line-height: 14px;
+}
+
+/* ---- Footer line ---- */
+
+/* Copyright on the left. The name in the serif face, then the year, to the right of it. White while the shell is open,
+   since the frost behind it is dark then. */
+.shell-footer {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 25px;
+  display: flex;
+  align-items: baseline;
+  color: #000;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color 500ms ease;
+}
+
+.shell-footer.is-light {
+  color: #fff;
+}
+
+.shell-footer__copy,
+.shell-footer__name,
+.shell-footer__year {
+  margin: 0;
+}
+
+.shell-footer__brand {
+  display: flex;
+  margin-left: 202px;
+}
+
+.shell-footer__name {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.shell-footer__year {
+  margin-left: 41px;
+}
+
+/* ---- Glass ----
+   The Lets Connect and Site Controls pills take the glass recipe (the .glass-button class on each pill): a translucent
+   grey with a 20 px blur of what is behind, a faint white edge, and 15 px corners. The recipe's padding is left out:
+   dock-goo.ts sets each pill's width from its content, so the pills keep their size. An open menu fills its pills with
+   its accent colour, so the glass shows at rest. The phone's menus take the same recipe (mobile.css sets their colours). */
+.glass-button {
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .dock {
+    --shape: rgba(222, 222, 222, 0.5);
+    --item: rgba(222, 222, 222, 0.5);
+  }
+
+  .dock--controls {
+    --item: rgba(222, 222, 222, 0.5);
+  }
+
+  /* The directional hover: a translucent circle grows from the edge the pointer came in at, and shrinks back toward the
+     edge it leaves by (glass-hover.ts sets where). It sits under the pill's content. The curve and the time are those of
+     the button hover it follows, so the two read as one motion. A phone has no hover, so it has none there. */
+  .glass-button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: var(--glass-x, 50%);
+    top: var(--glass-y, 50%);
+    width: var(--glass-size, 200%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.7s cubic-bezier(0.625, 0.05, 0, 1);
+    pointer-events: none;
+  }
+
+  .glass-button.is-hot::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .glass-button::before {
+    transition: none;
+  }
+}

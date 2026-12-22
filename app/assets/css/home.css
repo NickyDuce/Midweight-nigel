@@ -1,0 +1,1366 @@
+/*
+ * Home page. Desktop follows the 1500 px Figma frame: 12 columns, 20 px gutters and
+ * 20 px outer margins. Tiles span 3 columns, so they start on columns 1, 4, 7 and 10.
+ */
+
+.home {
+  --frame: min(100vw, 1500px);
+  --edge: 20px;
+  --gutter: 20px;
+  /* One column plus its gutter: (1500 - 40 - 220) / 12 + 20 = 123.33 px at 1500 px */
+  --col-step: calc((var(--frame) - 2 * var(--edge) - 11 * var(--gutter)) / 12 + var(--gutter));
+  /* Cards are 480 x 412 px on desktop, with 202 px between them (a 682 px pitch). */
+  --tile-w: 480px;
+  --tile-h: 412px;
+  --track-gap: 202px;
+  --radius: 10px;
+  --caption-gap: 9px;
+  /* The stage is the viewport. Visuals run to the top and bottom edges; the header and footer sit over them. */
+  --stage-h: 100vh;
+  /* An open card keeps its own 480 px width and runs from the top of the DOM to the bottom of the viewport. Its neighbours do not move. */
+  /* An expanded card takes six columns, centred on its place. Its neighbours do not move. */
+  --expanded-cols: 6;
+  --expanded-w: calc(var(--expanded-cols) * var(--col-step) - var(--gutter));
+  --open-top: 0px;
+  /* The open card's own height: the full viewport, from its top edge to its bottom edge. */
+  --open-h: calc(var(--stage-h) - var(--open-top));
+  /* The open image: 592 px on a 1000 px viewport, and never so tall that the caption falls below the fold. */
+  --open-media-h: min(592px, calc(var(--stage-h) - 340px));
+  position: relative;
+  height: var(--stage-h);
+  overflow: hidden;
+  background: #fff;
+}
+
+/*
+ * Header: the navigation and music player, placed on the grid. It is sticky to the top of the page, so the
+ * navigation stays in place as the page scrolls. It takes no height of its own on desktop.
+ */
+.site-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 2;
+}
+
+/*
+ * Veil: blurs the page behind the navigation while the pointer is on it. It sits under the
+ * navigation, so the navigation and the music player stay sharp.
+ */
+.nav-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: opacity 500ms ease;
+}
+
+.site-header:has(.site-nav:hover) .nav-veil,
+.site-header:has(.site-nav:focus-within) .nav-veil {
+  opacity: 1;
+}
+
+/* The veil also follows the shared open state (useNavPanel), since the drop-down opens in the music player. */
+.nav-veil.is-shown {
+  opacity: 1;
+}
+
+/* Navigation: 350 px wide on the grid. The bar is always on top. Its drop-down opens in the music player (music.css). */
+.site-nav {
+  position: absolute;
+  top: 16px;
+  left: var(--edge);
+  z-index: 1;
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Bar: solid grey at rest (#F3F3F3 on every page), white while the pointer is on the navigation. */
+.bar {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 38px;
+  width: 100%;
+  height: 41px;
+  padding: 14px 0 0 25px;
+  background: var(--color-grey);
+  transition: background-color 500ms ease;
+}
+
+.site-nav:hover .bar,
+.site-nav:focus-within .bar {
+  background: var(--color-grey);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.home-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 14px;
+  text-transform: uppercase;
+  color: #000;
+  white-space: nowrap;
+}
+
+.home-nav {
+  display: flex;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.home-nav a {
+  color: inherit;
+  opacity: 0.5;
+  transition: opacity 300ms ease;
+}
+
+.home-nav a:hover,
+.home-nav a:focus-visible {
+  opacity: 1;
+}
+
+/* The section the page belongs to stays fully visible on every page that uses this navigation. */
+.home-nav a.is-current {
+  opacity: 1;
+}
+
+/* Stage clips the track to the screen. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.stage.is-dragging {
+  cursor: grabbing;
+}
+
+.stage.has-open {
+  cursor: default;
+}
+
+/* Arrow buttons, bottom right of the stage. Each steps the track one tile. They hide while a project is open.
+   At rest they are hidden from sight but still in place, so they keep their function and stay in the tab order. A
+   keyboard user who tabs onto them sees them come up (see :focus-within). */
+.arrows {
+  position: absolute;
+  right: calc((100vw - min(100vw, 1500px)) / 2 + var(--edge) + 165px);
+  bottom: 20px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  transition: opacity 200ms ease;
+}
+
+.arrows:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: var(--color-grey);
+  color: #000;
+  cursor: pointer;
+}
+
+.arrow svg {
+  display: block;
+}
+
+.stage.has-open .arrows {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * Track: a flex row moved with translate3d. It covers the whole viewport, so its slides can
+ * bleed past the top and bottom edges. Slides are centred on the middle line, so the closed
+ * tiles stay put when a project opens, and an open reel fills the height. The track script
+ * owns the horizontal `transform`.
+ */
+.track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--track-gap);
+  padding-left: var(--edge);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 var(--tile-w);
+  /* A card can grow past its slot without widening it: the slot keeps the 480 px pitch, so neighbours never move. */
+  min-width: 0;
+}
+
+/*
+ * An open card is pinned near the top of the stage, not centred, so its height can grow without
+ * moving the row. Its width and offset are set in the open-state rules below.
+ */
+.slide.is-open {
+  align-self: flex-start;
+  margin-top: var(--open-top);
+  /* An open card paints over its neighbours, so an expanded card is never hidden under one. */
+  z-index: 2;
+}
+
+/* Far slides are off screen. Hiding them skips their painting. */
+.slide.is-far {
+  visibility: hidden;
+}
+
+/*
+ * Hover zone: a transparent band 40 px above and below each tile. The tile lifts by a tenth of
+ * its height on hover, so the zone keeps the pointer inside the tile's hover state while it lifts.
+ */
+.slide {
+  isolation: isolate;
+}
+
+.slide::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40px;
+  bottom: -40px;
+  z-index: -1;
+}
+
+.zoom {
+  position: relative;
+}
+
+.media {
+  position: relative;
+  height: var(--tile-h);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #d9d9d9;
+}
+
+.media--intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 25px;
+  background: var(--color-cocoa);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: normal;
+}
+
+/* The WebGL canvas sits behind the copy. */
+.media--intro > p {
+  position: relative;
+}
+
+/*
+ * Tile states. Rest: image, tag and caption. Hover: a label appears on the image and follows the
+ * pointer, and a click on the image or the label opens the tile. Open: the card grows to six
+ * columns and the caption, synopsis and shots fill it below. The label is magnetic. Touch screens
+ * have no hover, so a tap on the image opens the tile there, and the label stays hidden.
+ */
+.tile-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/*
+ * The wrapper is moved by tile-hover.ts, and its opacity and scale are tweened there, so it
+ * starts hidden here. The button inside is magnetic, so the two never fight over transform.
+ */
+.open-plus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/*
+ * The cursor label: a frost-glass pill that follows the pointer over each visual. Its text is set by
+ * track.ts: Open on a closed card, Expand on an open card, and Close once the card is expanded.
+ */
+.open-plus-btn {
+  display: flex;
+  align-items: center;
+  padding: 6px 26px 6px 27px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: 15px;
+  line-height: normal;
+  text-transform: capitalize;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+/* Clickable only while the pointer is over a visual, so a hidden label never blocks the image. */
+[data-visual]:hover .open-plus-btn {
+  pointer-events: auto;
+}
+
+/* Touch screens have no hover. A tap on the image opens the tile, and the + never shows. */
+@media (hover: none) {
+  .open-plus {
+    display: none;
+  }
+
+  .caption {
+    opacity: 1 !important;
+  }
+}
+
+.open-glyph {
+  display: block;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* Every visual is a label anchor: the label is placed inside it. */
+[data-visual] {
+  position: relative;
+}
+
+/*
+ * Caption row, 9 px under the tile. Absolute while closed, so the tile alone sets the slide height.
+ * It is hidden at rest and faded in on hover by tile-hover.ts. It always shows when a project is
+ * open, on touch screens, and below 900 px (see the rules further down).
+ */
+.caption {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--caption-gap));
+  width: var(--tile-w);
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  opacity: 0;
+}
+
+/* The title, then a generated comma, then the project type at half opacity. */
+.caption-title {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 20px;
+  color: #000;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.caption-title::after {
+  content: ',';
+}
+
+/* The title links to the project page. */
+a.caption-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.caption-title:hover,
+a.caption-title:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tag {
+  flex: none;
+  margin-left: 5px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 20px;
+  color: #000;
+  opacity: 0.5;
+  white-space: nowrap;
+}
+
+/* Closes an open project. It is shown only in the open state, at the end of the caption row. */
+.close-btn {
+  display: none;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-cocoa);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.is-open .close-btn {
+  display: inline-flex;
+}
+
+/* Synopsis sits under the caption and shows only on the hot slide. */
+.synopsis {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 57px);
+  width: 361px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease 120ms;
+}
+
+.is-hot .synopsis {
+  opacity: 1;
+}
+
+/*
+ * Reel: opening a project turns its slide into a vertical stack that fills the viewport
+ * between the header and the footer. The hero takes the full height, and the rest of
+ * the reel scrolls inside the slide. Only the open slide reveals these parts.
+ */
+.shots {
+  display: none;
+}
+
+.is-open .caption {
+  position: static;
+  width: auto;
+  margin-top: var(--caption-gap);
+  opacity: 1;
+}
+
+.is-open .media {
+  height: var(--open-media-h);
+}
+
+/* Open: the vertical carousel keeps the card's own width. Only the height changes. */
+.is-open .zoom {
+  width: var(--tile-w);
+  margin-left: 0;
+}
+
+/* Expand: the open card widens to six columns, centred on its place. */
+.slide.is-open.is-expanded .zoom {
+  width: var(--expanded-w);
+  margin-left: calc((var(--tile-w) - var(--expanded-w)) / 2);
+}
+
+.is-open .shots {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 20px;
+  padding-bottom: 40px;
+}
+
+.is-open .synopsis {
+  position: static;
+  width: auto;
+  margin-top: 16px;
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+}
+
+.is-open .tile-hit {
+  pointer-events: none;
+}
+
+.is-open .zoom {
+  height: var(--open-h);
+  /* Clears the footer: the last item can scroll above the copyright and handle line. */
+  padding-bottom: 56px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.shot {
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  background: #d9d9d9;
+}
+
+/* Tile cover: fills the frame and crops with the image hotspot. */
+.media > .cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Open media from Sanity: real images keep their own proportions, and a video is 16:9. */
+.shot--image,
+.shot--video {
+  aspect-ratio: auto;
+  background: none;
+}
+
+.shot--image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: #d9d9d9;
+}
+
+.shot--video mux-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* A live video in the open card: a 16:9 frame, as the player it wraps. */
+.shots .shot--video .live-video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+}
+
+.shot-caption,
+.shot-body,
+.visit {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #000;
+}
+
+.shot-caption {
+  margin-top: 8px;
+  opacity: 0.5;
+}
+
+.shot-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shot-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #000;
+}
+
+/* Gallery grid: two columns, and a video spans both. */
+.is-open .shots--grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.shots--grid .shot--video {
+  grid-column: 1 / -1;
+}
+
+.visit {
+  align-self: flex-start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Footer: copyright and Instagram, on the grid. */
+.site-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 13px;
+  height: 13px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.site-footer p {
+  position: absolute;
+  top: 0;
+  margin: 0;
+}
+
+.site-footer .copy {
+  left: var(--edge);
+}
+
+.site-footer .handle {
+  left: calc(var(--edge) + 7 * var(--col-step));
+  display: flex;
+  gap: 19px;
+}
+
+.site-footer .handle a {
+  color: inherit;
+  opacity: 0.5;
+}
+
+/*
+ * Blur state (desktop only): the navigation container turns white, and the footer sits above
+ * the veil in white text so it stays readable over the blurred page.
+ */
+@media (min-width: 900px) {
+  .site-nav:hover .bar,
+  .site-nav:focus-within .bar {
+    background: #fff;
+  }
+
+  .site-footer {
+    z-index: 3;
+    transition: color 500ms ease;
+  }
+
+  .site-header:has(.site-nav:hover) ~ .site-footer,
+  .site-header:has(.site-nav:focus-within) ~ .site-footer {
+    color: #fff;
+  }
+}
+
+/* Below 900 px the track becomes a plain stack, with no transform, no offset and no wrap. */
+@media (max-width: 899px) {
+  .home {
+    --edge: 20px;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    /* The home images slide in from off the right edge; clip them so they never add a sideways scroll. */
+    overflow-x: clip;
+  }
+
+  /*
+   * Narrow screens: the header and navigation boxes dissolve into the page, so the bar is a child of the
+   * page itself and can stick to the top of the viewport for the whole scroll. The bar sits 12 px from the
+   * top and the panel 5 px below it, as in the contact page design. --nav-inset is the side inset; pages
+   * that already pad their own sides set it to 0.
+   */
+  .site-header {
+    --nav-inset: var(--edge);
+    display: contents;
+  }
+
+  .site-nav {
+    display: contents;
+  }
+
+  .bar {
+    position: sticky;
+    top: 12px;
+    z-index: 3;
+    width: auto;
+    margin: 12px var(--nav-inset) 0;
+  }
+
+  /*
+   * Narrow screens have no hover. The intro panel is closed at rest, and a tap on the bar opens it as a layer
+   * over the page, with the page blurred behind. The hover states above are cancelled here, because a tap sets
+   * them on touch screens, and the tap state below takes their place.
+   */
+  .site-header:has(.site-nav:hover) .nav-veil,
+  .site-header:has(.site-nav:focus-within) .nav-veil {
+    opacity: 0;
+  }
+
+  .nav-veil {
+    z-index: 2;
+  }
+
+  /* Below 900 px Work is a link to the work page, not a drop-down. */
+  .nav-work {
+    display: none;
+  }
+
+  .site-header:has(.site-nav.is-intro-open) .nav-veil {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* The bar and the intro panel are frosted glass while the intro is open: a white veil over the blurred page,
+     which shows through them. At rest the bar keeps its solid grey. */
+  .site-nav.is-intro-open .bar {
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+
+  .music {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 12px var(--nav-inset) 0 auto;
+  }
+
+  /* Below 900 px the desktop track is not shown. The phone home is the project carousel (components/HomeCarousel.vue). */
+  .stage {
+    display: none;
+  }
+
+  .site-footer {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: auto;
+    padding: 24px var(--edge);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .site-footer p {
+    position: static;
+  }
+
+  .site-footer .handle {
+    left: auto;
+  }
+}
+
+/*
+ * Work on wide screens is a drop-down button, on every page except /work. Below 900 px the button is hidden
+ * (see the narrow-screen rules) and the link to the work page shows instead.
+ */
+.nav-work-link {
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .nav-work-link:not(.is-current) {
+    display: none;
+  }
+}
+
+/* Work drop-down: a button on every page except /work, styled like the other links in the bar. */
+.nav-work {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 300ms ease;
+}
+
+.nav-work:hover,
+.nav-work:focus-visible,
+.nav-work[aria-expanded='true'] {
+  opacity: 1;
+}
+
+/*
+ * Held: the Work drop-down stays open after a click. Its bar is grey, as in the Figma nav variation, rather than the
+ * white of the hover blur (the player's panel is grey too: music.css). These rules come last, so they win over the
+ * hover rules.
+ */
+.site-nav.is-held .bar {
+  background: var(--color-grey);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-header:has(.site-nav.is-held) .nav-veil {
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .site-header:has(.site-nav.is-held) ~ .site-footer {
+    color: #fff;
+  }
+}
+
+/*
+ * Work panel: the list shown while the Work drop-down is held. Positions come from the Figma nav variation
+ * (node 128:2264), measured from the panel's top-left corner. Five rows per page, 23 px apart.
+ */
+.work-panel {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 14px;
+  color: #000;
+}
+
+.work-pager {
+  position: absolute;
+  left: 71px;
+  top: 29px;
+  display: flex;
+  gap: 10px;
+}
+
+.work-pager button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.work-pager button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.work-list {
+  position: absolute;
+  left: 25px;
+  top: 95px;
+  /* 190px on the 350px desktop panel, so the titles stop 25px short of the visual box on any width. */
+  width: calc(100% - 160px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-list li {
+  height: 23px;
+}
+
+.work-row {
+  display: flex;
+  align-items: flex-start;
+  height: 23px;
+  color: #000;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.work-row:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.work-number {
+  flex: 0 0 46px;
+}
+
+.work-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.work-service {
+  flex: 0 0 auto;
+  margin-left: 0.3em;
+  text-transform: capitalize;
+  opacity: 0.3;
+}
+
+/* The visual box is the pink square from the design. Layers slide in and out of it, masked by overflow. */
+.work-visual {
+  position: absolute;
+  right: 25px;
+  top: 95px;
+  width: 85px;
+  height: 85px;
+  overflow: hidden;
+  background: var(--color-pink);
+}
+
+.work-visual-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.work-visual-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * Opening sequence (scripts/intro.ts), on the #a2e3ff plate. The name reveals small in the centre, grows, and moves to
+ * the wordmark's place at the top left. Scene two: the three titles reveal on one line under a mask. Scene three: the
+ * site's own header, footer and controls reveal over the plate. The last scene holds on the music toggle. The arc
+ * (scripts/arc-transition.ts) then covers the plate in white. Desktop follows the 1500 px frame: the .home grid tokens
+ * place the centred elements on the 12-column axis.
+ */
+.intro {
+  --intro-name-size: 25px;
+  --intro-title-size: 75px;
+  --intro-title-top: calc(50% - 42px);
+  --intro-toggle-w: 291px;
+  --intro-toggle-h: 61px;
+  --intro-toggle-top: calc(50% + 118px);
+  --intro-toggle-font: 17px;
+  --intro-toggle-pad: 3px;
+  --intro-pill-w: 142.76px;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #a2e3ff;
+  color: #000;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.intro[hidden] {
+  display: none;
+}
+
+/* The text stays hidden until the script has set its start pose, so nothing shows before its place. */
+.intro:not(.is-playing) .intro__name,
+.intro:not(.is-playing) .intro__titles,
+.intro:not(.is-playing) .intro__choice {
+  visibility: hidden;
+}
+
+/* While the intro is on the page, the site's header, controls and footer stay hidden. scripts/intro.ts reveals them in
+   scene three, and the rule ends with the intro, so the page is never without them. */
+html:has(.intro:not([hidden])) :is(.site-header, .shell-frame, .mshell) {
+  visibility: hidden;
+}
+
+/* The page under the plate (the carousel and the work track) stays hidden while the intro is on the page. */
+html:has(.intro:not([hidden])) main.home > :not(.intro) {
+  visibility: hidden;
+}
+
+.intro__name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--intro-name-size);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The titles on one line, centred on the frame's axis (the centre line of its 12 columns). */
+.intro__titles {
+  position: absolute;
+  top: var(--intro-title-top);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--intro-title-size);
+  line-height: normal;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.intro__title {
+  margin: 0;
+}
+
+/* The music toggle, centred on the frame's axis. The track is #150a04 at 60%, and the selected side is a white pill. */
+.intro__choice {
+  position: absolute;
+  top: var(--intro-toggle-top);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.intro__choice:not(.is-ready) {
+  pointer-events: none;
+}
+
+.intro__toggle {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--intro-toggle-w);
+  height: var(--intro-toggle-h);
+  padding: var(--intro-toggle-pad);
+  border-radius: 10px;
+  background: #150a0499;
+}
+
+.intro__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--intro-toggle-h) - 2 * var(--intro-toggle-pad));
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--intro-toggle-font);
+  line-height: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.intro__button--on {
+  flex: 0 0 var(--intro-pill-w);
+  background: #fff;
+  color: #00000099;
+}
+
+.intro__button--off {
+  flex: 1 1 auto;
+  color: #ffffff99;
+}
+
+.intro__button--on:hover,
+.intro__button--on:focus-visible {
+  color: #000;
+}
+
+.intro__button--off:hover,
+.intro__button--off:focus-visible {
+  color: #fff;
+}
+
+.intro__button:disabled {
+  cursor: default;
+}
+
+/* The arc: a wrapper over the plate, in the home page's white (scripts/arc-transition.ts). It is empty until it runs. */
+.intro__arc {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  color: #fff;
+}
+
+.intro__arc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.intro__arc path {
+  fill: currentcolor;
+}
+
+/*
+ * Narrow screens: the name is 17 px, the titles sit on one line of 331 px in the centre, and the toggle is 192 px.
+ */
+@media (max-width: 899px) {
+  .intro {
+    --intro-name-size: 17px;
+    --intro-title-size: 25px;
+    --intro-title-top: calc(50% - 164px);
+    --intro-toggle-w: 192px;
+    --intro-toggle-h: 47.16px;
+    --intro-toggle-top: calc(50% + 11px);
+    --intro-toggle-font: 12px;
+    --intro-toggle-pad: 2px;
+    --intro-pill-w: 94px;
+  }
+
+  .intro__titles {
+    width: 331px;
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+
+/*
+ * Staggering link text (components/StaggerText.vue). On hover or focus of its link, each character rises out of
+ * its line and a copy of it comes up from below, a little after the character before. The line is clipped, so the
+ * copy shows only as it arrives. The wrapper is inline-flex, so the text keeps its baseline in the line around it.
+ */
+.stagger-text {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.3;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.stagger-char {
+  display: inline-block;
+  position: relative;
+  text-shadow: 0 1.3em currentColor;
+  transform: translateY(0em) rotate(0.001deg);
+  transition: transform 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.stagger-char.is-space {
+  white-space: pre;
+}
+
+.stagger-link:hover .stagger-char,
+.stagger-link:focus-visible .stagger-char {
+  transform: translateY(-1.3em) rotate(0.001deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-char {
+    transition: none;
+  }
+}
+
+/*
+ * Narrow screens: the phone home is a row of projects (components/HomeCarousel.vue). The row snaps, so the project
+ * in the middle of the screen is the one showing. A project's visuals share one frame: a tap or a dot shows the next
+ * visual, and the plus opens the project's page. The row scrolls sideways by touch, and Lenis leaves those swipes native.
+ */
+.home-carousel {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .home-carousel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+    min-height: 100svh;
+    padding: 96px 0 150px;
+  }
+
+  .home-carousel-track {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 8px 12px;
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .home-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-carousel-card {
+    flex: 0 0 calc(100vw - 24px);
+    width: calc(100vw - 24px);
+    scroll-snap-align: center;
+  }
+
+  .home-carousel-intro {
+    margin: 0;
+    text-align: center;
+  }
+
+  .home-carousel-name {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .home-carousel-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: normal;
+    opacity: 0.6;
+  }
+
+  .home-carousel-frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 15px;
+    background: var(--color-grey);
+  }
+
+  .home-carousel-media {
+    position: absolute;
+    inset: 0;
+    animation: home-carousel-in 320ms ease-out;
+  }
+
+  .home-carousel-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The tap target covers the frame. A video passes clicks through, so a tap on it reaches this button too. */
+  .home-carousel-tap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .home-carousel-tap:disabled {
+    cursor: default;
+  }
+
+  /* The pill and the plus sit over the bottom of the visual, centred. */
+  .home-carousel-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform: translateX(-50%);
+  }
+
+  /* The pagination pill: a frosted row of dots, one per visual of the project. */
+  .slider-project-dots {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0 10px;
+    list-style: none;
+    background: rgba(222, 222, 222, 0.5);
+    border-radius: 15px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .slider-project-dot {
+    margin: 0;
+    padding: 0;
+  }
+
+  .slider-project-dot-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin: 0;
+    padding: 0 5px;
+    border: 0;
+    background: transparent;
+    opacity: 0.3;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .slider-project-dot-button.is-active {
+    opacity: 1;
+  }
+
+  .slider-project-dot-button-icon {
+    display: block;
+    width: 5px;
+    height: 5px;
+    color: #000;
+  }
+
+  .slider-project-dot-button-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .home-carousel-plus {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    background: rgba(222, 222, 222, 0.5);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .home-carousel-plus img {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@keyframes home-carousel-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .home-carousel-media {
+    animation: none;
+  }
+}

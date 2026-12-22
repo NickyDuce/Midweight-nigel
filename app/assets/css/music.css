@@ -1,0 +1,162 @@
+/*
+ * The music player, in the Site Controls pill of the desktop shell (dock.css). The pill is drawn by the dock; this file
+ * sets what sits in it: the 24 px cover, 8 px in from the pill's left edge and 3 px down, and the title and artist
+ * running as a loop from 37 px in, 8 px short of the right edge.
+ */
+.player {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* The cover: round artwork that plays and pauses the track. */
+.player-cover {
+  position: absolute;
+  left: 8px;
+  top: 3px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.player-cover:disabled {
+  cursor: default;
+}
+
+.player-wash {
+  position: absolute;
+  inset: 0;
+  background: #e0e0e0;
+  transition: background-color 300ms ease;
+}
+
+.player-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 300ms ease;
+}
+
+.player-glyph {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  fill: #000;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+/* Hover shows the light wash, fades the artwork and brings the play icon up. Touch screens have no hover, so they keep
+   the icon showing. */
+@media (hover: hover) {
+  .player-cover:hover .player-wash,
+  .player-cover:focus-visible .player-wash {
+    background-color: #f9f9f9;
+  }
+
+  .player-cover:hover .player-art,
+  .player-cover:focus-visible .player-art {
+    opacity: 0.35;
+  }
+
+  .player-cover:hover .player-glyph,
+  .player-cover:focus-visible .player-glyph {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .player-glyph {
+    opacity: 1;
+  }
+}
+
+.player.is-empty .player-glyph {
+  opacity: 0.35;
+}
+
+.player-cover:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 1px;
+}
+
+/* The title and artist, running as a loop from 37 px in, to 8 px short of the right edge of the pill. */
+.player-marquee {
+  position: absolute;
+  left: 37px;
+  top: 0;
+  right: 8px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Two copies side by side. The track moves one copy's width, then starts again, so the loop is seamless. */
+.player-track {
+  display: inline-flex;
+  animation: player-loop var(--marquee-duration, 8s) linear infinite;
+}
+
+.player-copy {
+  display: block;
+  padding-right: 2.5em;
+}
+
+@keyframes player-loop {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* With no tracks the text stays still. */
+.player-marquee.is-static .player-track {
+  animation: none;
+}
+
+.player-marquee.is-static .player-copy[aria-hidden="true"] {
+  display: none;
+}
+
+/* Reduced motion: the text stays still and is cut at the right edge. */
+@media (prefers-reduced-motion: reduce) {
+  .player-track {
+    animation: none;
+  }
+
+  .player-copy[aria-hidden="true"] {
+    display: none;
+  }
+
+  .player-art,
+  .player-glyph,
+  .player-wash,
+  .player-cover {
+    transition: none;
+  }
+}

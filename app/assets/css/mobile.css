@@ -1,0 +1,224 @@
+/*
+ * Mobile shell, below 900 px: the desktop shell (dock.css) and the core bar are hidden, and MobileShell.vue takes their
+ * place. Both menus are the desktop dock's (DockMenu.vue, dock-goo.ts) at the desktop sizes, glass and colours, with no
+ * neck between the circle and the pills; the gap and the lean stay. Positions come from the Figma mobile frame (node
+ * 174:1885, 390 by 800 px), with the right edge and the bottom edge measured from the viewport, so the stack stays on the
+ * right at any width.
+ */
+
+@media (max-width: 899px) {
+  .shell {
+    display: none;
+  }
+
+  .site-header {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .mshell {
+    display: none;
+  }
+}
+
+.mshell {
+  --glass-grey: rgba(222, 222, 222, 0.5);
+  --glass-blue: #a2e3ff;
+  --glass-orange: #f26e0e;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  pointer-events: none;
+}
+
+/* ---- Wordmark ---- */
+
+/* The author's name at the top left, as the Figma frame draws it: the display face at 200, 17 px, in capitals, its two
+   words 5 px apart. It sits 12 px in and 30 px down from the frame's corner. */
+.mshell-wordmark {
+  position: absolute;
+  left: 12px;
+  top: 30px;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 200;
+  line-height: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The divider is the frame's full-width rule, 1 px tall. It sits 42 px above the bottom of the frame: 13 px above the
+   footer's top edge, which is 29 px up. */
+.mshell .mshell-divider {
+  position: absolute;
+  left: 0;
+  bottom: 42px;
+  width: 100%;
+  height: 1px;
+}
+
+/* The footer below the divider, from the Figma mobile footer: 197 px wide, 106 px in from the left, 8 px above the
+   bottom of the frame. The brand line is centred over the copyright, which sits to the left at 8 px. Both at 40%. */
+.mshell .mshell-footer {
+  position: absolute;
+  left: 106px;
+  bottom: 8px;
+  width: 197px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: normal;
+  opacity: 0.4;
+}
+
+.mshell .mshell-footer__brand {
+  margin: 0;
+  font-size: 9px;
+  text-align: center;
+}
+
+.mshell .mshell-footer__copy {
+  align-self: stretch;
+  margin: 0;
+  font-size: 8px;
+  text-align: left;
+}
+
+/* ---- The two menus: the desktop dock's sizes, glass and colours ---- */
+
+.mshell .dock {
+  --shape: var(--glass-grey);
+  --item: var(--glass-grey);
+  --active: var(--glass-blue);
+  right: 15px;
+  height: var(--h);
+}
+
+/* Lets Connect: the desktop pill, 41 px high, below the top of the frame. */
+.mshell .dock--connect {
+  --h: 41px;
+  --font: 15px;
+  top: 23px;
+}
+
+/* The Menu: the desktop Site Controls pill, 41 px high, above the divider. Its open colour is the desktop's orange. */
+.mshell .dock--controls {
+  --h: 41px;
+  --font: 15px;
+  --active: var(--glass-orange);
+  --item: var(--glass-grey);
+  bottom: 84px;
+}
+
+.mshell .dock__pill,
+.mshell .dock__toggle {
+  height: var(--h);
+}
+
+.mshell .dock__pill {
+  font-size: var(--font);
+}
+
+.mshell .dock__pill--icon {
+  width: var(--h);
+}
+
+/* The hit area that reaches the circle when open is the open gap, 16 px, as on desktop. */
+.mshell .dock__toggle::before {
+  left: -16px;
+  width: 16px;
+  height: var(--h);
+}
+
+.mshell .dock__link {
+  font-size: var(--font);
+}
+
+/* The current page's item takes the blue, and the circle rests beside it while the menu is open. The Menu's own open
+   colour is orange, so the blue is set here, not taken from --active. */
+.mshell .dock__item:has(.is-current) {
+  background: var(--glass-blue);
+}
+
+/* With a current page, the Menu's own pill stays grey, so the blue is the page's. */
+.mshell .dock--controls.has-row.is-open .dock__pill--label {
+  background: var(--shape);
+}
+
+/* With a current page, the circle that rests beside it is blue too, so the route reads blue. With no current page the
+   Menu keeps its orange. */
+.mshell .dock--controls.has-row {
+  --active: var(--glass-blue);
+}
+
+.mshell .dock--controls.has-row.is-open .dock__path--label {
+  fill: var(--shape);
+}
+
+/* The Playing row: the title, cut with an ellipsis, left aligned as in the design. */
+.mshell .mshell-playing {
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px 0 16px;
+}
+
+.mshell .mshell-playing:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.mshell .mshell-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The Playing cover: 36 px, in the circle's column, centred on the Playing row (the fourth row: 47 + 3 × 44 + 2.5). It
+   shows while the menu is open. */
+.mshell .mshell-cover {
+  position: absolute;
+  left: -13.5px;
+  bottom: 181.5px;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.mshell .dock.is-open .mshell-cover {
+  opacity: 1;
+}
+
+.mshell .mshell-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mshell *,
+  .mshell *::before,
+  .mshell *::after {
+    transition: none !important;
+  }
+}

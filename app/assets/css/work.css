@@ -1,0 +1,537 @@
+/*
+ * The work page, as in the Figma frame. Every visual of every project is one tile in a grid of six
+ * columns on desktop. The columns take the widths the frame gives them (--tracks), 13 px apart. The
+ * tiles in a row share a top edge, and the rows are 63 px apart. Each tile is as tall as its own
+ * visual's aspect ratio. The open project reuses the project page's classes (project.css) over a white page.
+ */
+
+/*
+ * Its own stacking context, so the navigation sits in one order with the open project. The navigation and the
+ * music player read --edge (home.css, project.css), so the work page sets it to the frame's 20 px margin.
+ */
+main.work {
+  --frame: min(100vw, 1500px);
+  --edge: 20px;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+/* The navigation sits above the veil and the open project. */
+main.work > .site-header {
+  z-index: 20;
+}
+
+/*
+ * The veil for the work page. It sits over the grid and the open project (z 5) and under the navigation (z 20) and the
+ * music player (z 12), so those two stay sharp while the navigation is open. The shell's own veil is hidden on this
+ * page, because it sits above the whole page and would blur the navigation.
+ */
+.work-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: opacity 500ms ease;
+}
+
+main.work:has(.site-nav:hover) .work-veil,
+main.work:has(.site-nav:focus-within) .work-veil,
+.work-veil.is-shown {
+  opacity: 1;
+}
+
+html:has(main.work) .nav-veil {
+  display: none;
+}
+
+/* The grid. The top padding puts the first row where the frame puts it, 443 px down. */
+.work-grid {
+  --tracks: 193fr 226fr 320fr 247fr 227fr 193fr;
+  display: grid;
+  grid-template-columns: var(--tracks);
+  column-gap: 13px;
+  row-gap: 63px;
+  align-items: start;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 443px 20px 96px;
+}
+
+/* A tile is a link. Its grey shows until its visual loads. */
+.work-tile {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  background: #d9d9d9;
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-tile:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.work-tile-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * The open project: the project page's layout, fixed over the page. Its grey is the frame's #f3f3f3, for the
+ * panel, the metadata rows and the music player. The navigation keeps the home page's grey.
+ */
+.work-open {
+  --color-grey: #f3f3f3;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  height: 100vh;
+  background: #fff;
+}
+
+/*
+ * The music player on the work page, on every work page: level with the navigation bar, its right edge 20 px
+ * from the frame's edge. It sits above the veil (z 10) and below the navigation (z 20), so it stays sharp.
+ * Below 900 px it flows under the navigation, as on the other pages.
+ */
+main.work > .music {
+  z-index: 12;
+}
+
+@media (min-width: 900px) {
+  main.work > .music {
+    position: absolute;
+    top: 16px;
+    left: calc(var(--frame) - var(--edge) - 161px);
+  }
+}
+
+@media (max-width: 899px) {
+  main.work > .music {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 12px var(--edge) 0 auto;
+  }
+}
+
+/* While a project is open the grid, the list and the intro are hidden and cannot be clicked. */
+.work.is-open .work-grid,
+.work.is-open .view-list,
+.work.is-open .work-intro {
+  visibility: hidden;
+}
+
+/* The page scroll stops while a project is open. The project's own scroller takes the wheel. */
+html.work-locked {
+  overflow: hidden;
+}
+
+/* Below 900 px: two columns, the phone shell sits over the page, and the open project flows with the page. */
+@media (max-width: 899px) {
+  .work-grid {
+    --tracks: repeat(2, minmax(0, 1fr));
+    padding: 80px 20px 48px;
+  }
+
+  .work-open {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    min-height: 0;
+  }
+
+  .work.is-open .work-grid,
+  .work.is-open .view-list,
+  .work.is-open .work-intro {
+    display: none;
+  }
+}
+
+/*
+ * The 3D spine, which takes the place of the project's image column. The frame puts the column 637 px in and
+ * 720 px wide on its 1500 px frame, so it scales with the frame below 1500 px. Its links are 585, 627 or 585 px
+ * tall by the frame's pattern (SpineChain.vue), with a 20 px gap. The window they roll past is one 585 px link
+ * tall, centred in the viewport, and the middle link of the frame sits in it at rest.
+ */
+.spine {
+  --spine-w: calc(var(--frame) * 0.48);
+  --spine-h: calc(var(--spine-w) * 0.8125);
+  --spine-gap: 20px;
+  position: absolute;
+  top: 0;
+  left: calc(var(--frame) * 637 / 1500);
+  width: var(--spine-w);
+  height: 100%;
+  overflow: hidden;
+}
+
+/* On wide screens the pin fills the spine. On narrow screens the script sets its height to the chain's. */
+.spine-pin {
+  position: relative;
+  height: 100%;
+}
+
+.spine-container {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.spine-stage {
+  position: relative;
+  width: var(--spine-w);
+  height: var(--spine-h);
+  perspective: 100vw;
+  transform-style: preserve-3d;
+}
+
+.spine-column {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* A link. Its grey shows until its visual loads. The chain is not clipped, so links rise above and below the window. */
+.spine-media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--spine-h);
+  margin-bottom: var(--spine-gap);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #d9d9d9;
+  transform-style: preserve-3d;
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.spine-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Narrow screens: the spine flows with the page, and its window sticks while the chain scrolls past. */
+@media (max-width: 899px) {
+  .spine {
+    --spine-w: 80vw;
+    --spine-gap: 16px;
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .spine-container {
+    height: 100vh;
+  }
+}
+
+/*
+ * The intro: the heading and the Grid / List toggle, centred in the space above the grid (its top 443 px, below the
+ * navigation). Below 900 px it sits in the page flow instead (see the phone rules at the end of this file).
+ */
+.work-intro {
+  position: absolute;
+  top: 90px;
+  left: 0;
+  right: 0;
+  height: 353px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.work-heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 2.6vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #000;
+  text-align: center;
+}
+
+/* The toggle: a grey pill, with the white indicator sliding behind the two buttons. */
+.work-view-switch {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  padding: 5px;
+  border-radius: 100px;
+  background-color: rgba(222, 222, 222, 0.5);
+  pointer-events: auto;
+}
+
+.work-view-switch-button {
+  position: relative;
+  z-index: 1;
+  width: 100px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #6b6b6b;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.work-view-switch-button.is-active {
+  color: #000;
+}
+
+.work-view-switch-button:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.work-view-switch-indicator {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 100px;
+  height: 40px;
+  border-radius: 100px;
+  background-color: #fff;
+  transition: transform 0.3s ease;
+}
+
+.work-view-switch.is-list .work-view-switch-indicator {
+  transform: translateX(100%);
+}
+
+/*
+ * The list: a table of the projects, as the index page sets it out. The header and each row share four equal columns.
+ * A row's hero image shows beside the cursor (the preview follower below), and the other rows dim while one is hovered.
+ */
+.view-list {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 443px 20px 96px;
+}
+
+.wl-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wl-head,
+.wl-row-link {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+}
+
+.wl-head-button {
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px 0 0;
+  border: none;
+  background: none;
+  color: rgba(10, 10, 10, 0.5);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wl-head-button.is-active {
+  color: #000;
+}
+
+.wl-head-button:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.wl-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wl-row {
+  margin: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* While a row is hovered, the others dim, as the index page does. */
+.wl-rows:has(.wl-row:hover) .wl-row:not(:hover) {
+  opacity: 0.5;
+}
+
+.wl-row-link {
+  padding: 4px 0;
+  color: #000;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.wl-row-link:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 4px;
+}
+
+.wl-cell {
+  min-width: 0;
+  padding-right: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The preview follower: the hovered row's hero image, centred on the cursor. It takes no clicks. */
+.wl-follower {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 300px;
+  aspect-ratio: 1 / 1.25;
+  pointer-events: none;
+}
+
+.wl-follower-inner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #d9d9d9;
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.1s ease, transform 0.6s cubic-bezier(0.65, 0.1, 0, 1);
+}
+
+.wl-follower.is-on .wl-follower-inner {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.wl-follower-stack {
+  position: absolute;
+  inset: 0;
+}
+
+.wl-follower-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wl-follower-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The label sits to the left of the visual, outside its clipped box. */
+.wl-follower-label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 100px;
+  background-color: #efefef;
+  color: #000;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.1s ease;
+}
+
+.wl-follower.is-on .wl-follower-label {
+  opacity: 1;
+}
+
+/* Near the left edge of the page the label sits on the visual's right instead. */
+.wl-follower.is-flipped .wl-follower-label {
+  right: auto;
+  left: calc(100% + 12px);
+}
+
+/* The list takes the grid's place on every width. */
+main.work.is-list .work-grid {
+  display: none;
+}
+
+main.work.is-list .view-list {
+  display: block;
+}
+
+/*
+ * Below 900 px: the heading and the toggle sit in the page flow, under the phone shell's wordmark and Lets Connect.
+ * The list shows only its Name and Type columns, with no cursor preview and no hover dimming, as a tap is not a hover.
+ */
+@media (max-width: 899px) {
+  .work-intro {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    height: auto;
+    padding: 96px 20px 0;
+    gap: 28px;
+  }
+
+  .view-list {
+    padding: 80px 20px 48px;
+  }
+
+  /* Name takes the wider column, so most titles fit on one line. */
+  .wl-head,
+  .wl-row-link {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .wl-desktop-only,
+  .wl-follower {
+    display: none;
+  }
+
+  .wl-rows:has(.wl-row:hover) .wl-row:not(:hover) {
+    opacity: 1;
+  }
+
+  /* A project opens over the page on a phone, and the list goes with the grid. */
+  main.work.is-open .view-list {
+    display: none;
+  }
+}
