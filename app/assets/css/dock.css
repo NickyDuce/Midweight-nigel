@@ -253,6 +253,22 @@
   pointer-events: auto;
 }
 
+/* The box is blank while it grows and shrinks (AboutPanel.vue). */
+.about-panel[data-blank] > * {
+  visibility: hidden;
+}
+
+/* Where the panel shows, the frost holds while the panel closes and then fades slowly. The footer stays white with it. */
+@media (min-width: 900px) {
+  .nav-veil.has-panel:not(.is-shown) {
+    transition: opacity 1100ms ease 700ms;
+  }
+
+  .nav-veil.has-panel ~ .shell-frame .shell-footer:not(.is-light) {
+    transition: color 700ms ease 900ms;
+  }
+}
+
 .about-panel__label,
 .about-panel__copy {
   position: absolute;

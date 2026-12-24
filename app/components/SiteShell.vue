@@ -34,7 +34,7 @@ const controlItems = [{width: 140}]
 
 <template>
   <div class="shell">
-    <div class="nav-veil" :class="{'is-shown': interacting}" aria-hidden="true"></div>
+    <div class="nav-veil" :class="{'is-shown': interacting, 'has-panel': route.path === '/'}" aria-hidden="true"></div>
 
     <div class="shell-frame">
       <ConnectMenu :settings="settings" media="(min-width: 900px)" :bridge="false" />

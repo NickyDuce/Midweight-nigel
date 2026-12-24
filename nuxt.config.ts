@@ -70,6 +70,11 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: {lang: 'en'},
       link: [
+        // The MWC logo on white, made from public/graphics/MWC Logo.svg: browser tabs, then iPhone and Android home screens.
+        {rel: 'icon', href: '/favicon.ico', sizes: '32x32'},
+        {rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml'},
+        {rel: 'apple-touch-icon', href: '/apple-touch-icon.png'},
+        {rel: 'manifest', href: '/site.webmanifest'},
         {rel: 'preload', href: '/fonts/TWKLausanne-400.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous'},
       ],
       script: [{tagPosition: 'head', innerHTML: renderMode}],
