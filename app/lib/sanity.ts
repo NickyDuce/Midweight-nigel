@@ -37,8 +37,10 @@ const videoField = `video${videoItem}`
 // A project holds any number of videos, in the order they were added in Sanity.
 export const PROJECTS_QUERY = `*[_type == "project" && status == "published"] | order(order asc, date desc){
   _id, title, "slug": slug.current, category, role, projectType, date, description, layout, visitUrl, order,
+  techStack, rolesIntro, roles, headline, location,
   "client": client->name,
   coverImage{..., alt, caption},
+  "heroVideo": heroVideo${videoItem},
   "videos": videos[]${videoItem},
   gallery[]{..., alt, caption},
   sections[]{heading, body, image{..., alt, caption}, ${videoField}}

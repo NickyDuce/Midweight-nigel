@@ -9,7 +9,7 @@
 const DESKTOP_HOVER = '(min-width: 900px) and (hover: hover)'
 
 /** Places a pill's circle at the pointer, and sets whether it is grown. */
-function place(pill: HTMLElement, x: number, y: number, hot: boolean): void {
+export function placeGlass(pill: HTMLElement, x: number, y: number, hot: boolean): void {
   const box = pill.getBoundingClientRect()
   pill.style.setProperty('--glass-x', `${x - box.left}px`)
   pill.style.setProperty('--glass-y', `${y - box.top}px`)
@@ -46,7 +46,7 @@ export function mountGlassHover(root: HTMLElement): () => void {
       if (now === inside.has(pill)) continue
       if (now) inside.add(pill)
       else inside.delete(pill)
-      place(pill, x, y, now)
+      placeGlass(pill, x, y, now)
     }
   }
 
@@ -67,7 +67,7 @@ export function mountGlassHover(root: HTMLElement): () => void {
     pointer = null
     cancelAnimationFrame(frame)
     frame = 0
-    for (const pill of inside) place(pill, event.clientX, event.clientY, false)
+    for (const pill of inside) placeGlass(pill, event.clientX, event.clientY, false)
     inside.clear()
   }
 

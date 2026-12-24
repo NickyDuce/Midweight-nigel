@@ -61,6 +61,7 @@ export interface Project {
   date: string
   synopsis: string
   cover: ImageMedia | null
+  heroVideo: VideoMedia | null
   videos: VideoMedia[]
   gallery: ImageMedia[]
   layout: Layout
@@ -68,6 +69,12 @@ export interface Project {
   visitUrl: string
   client: string
   order: number | null
+  /** The project page's detail cards, its headline and the place shown under its title. Each may be empty. */
+  techStack: string
+  rolesIntro: string
+  roles: string[]
+  headline: string
+  location: string
 }
 
 /** A song for the music player. The audio is a public MP3 URL; the cover is optional. */
@@ -177,6 +184,7 @@ export function toProject(raw: Record<string, any>, builder: ImageBuilder | null
     date: String(raw.date ?? ''),
     synopsis: String(raw.description ?? ''),
     cover: toImage(raw.coverImage, builder),
+    heroVideo: toVideo(raw.heroVideo),
     videos: (raw.videos ?? []).map((v: Record<string, any>) => toVideo(v)).filter((v: VideoMedia | null): v is VideoMedia => v !== null),
     gallery: (raw.gallery ?? []).map((g: Record<string, any>) => toImage(g, builder)).filter(Boolean) as ImageMedia[],
     layout,
@@ -189,6 +197,11 @@ export function toProject(raw: Record<string, any>, builder: ImageBuilder | null
     visitUrl: String(raw.visitUrl ?? ''),
     client: String(raw.client ?? ''),
     order: typeof raw.order === 'number' ? raw.order : null,
+    techStack: String(raw.techStack ?? ''),
+    rolesIntro: String(raw.rolesIntro ?? ''),
+    roles: Array.isArray(raw.roles) ? raw.roles.map(String).filter((role: string) => role.trim() !== '') : [],
+    headline: String(raw.headline ?? ''),
+    location: String(raw.location ?? ''),
   }
 }
 

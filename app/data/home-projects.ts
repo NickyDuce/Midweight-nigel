@@ -16,6 +16,11 @@ export function toneFor(category: Category): string {
 }
 
 const MOCK_SYNOPSIS = 'Mock synopsis. Replace with the project summary once the copy is ready.'
+// The placeholder copy of the project page's Figma frame.
+const MOCK_TECH =
+  'An early idea might become a visual identity, an interaction or a complete digital experience. I’m interested in work that feels distinctive without losing its clarity—and in the small details that make it feel considered, useful and alive.'
+const MOCK_ROLES_INTRO =
+  'This project required me to play multiple roles, but with a helpful team we managed to build something elegant. My responsibilities on this project involved:'
 
 function mock(index: number, title: string, category: Category): Project {
   return {
@@ -28,6 +33,7 @@ function mock(index: number, title: string, category: Category): Project {
     date: '2026-12',
     synopsis: MOCK_SYNOPSIS,
     cover: null,
+    heroVideo: null,
     videos: [],
     gallery: [],
     layout: 'column',
@@ -35,6 +41,11 @@ function mock(index: number, title: string, category: Category): Project {
     visitUrl: '',
     client: '',
     order: null,
+    techStack: MOCK_TECH,
+    rolesIntro: MOCK_ROLES_INTRO,
+    roles: ['Developer', 'Website', 'Director'],
+    headline: '',
+    location: 'Melb',
   }
 }
 

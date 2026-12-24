@@ -1,0 +1,873 @@
+/*
+ * The project page (ProjectPage.vue). Desktop follows the 1500 by 1000 px Figma frames (nodes 200:125 at rest and 201:336
+ * with the cards open). Below 900 px it is one column (the mobile block at the end).
+ */
+
+.pp {
+  --pp-ink: #0d0d0f;
+  --pp-panel: #fafafa;
+  --pp-orange: #f26e0e;
+  --frame: min(100vw, 1500px);
+  --edge: 20px;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: normal;
+}
+
+.pp p,
+.pp h1,
+.pp h2,
+.pp h3,
+.pp ul {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+  list-style: none;
+}
+
+.pp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Hero: the brief on the left, the project visual on its grey panel on the right ---- */
+
+.pp-hero .pp-face {
+  min-height: 100svh;
+}
+
+/* The card's top is 360 px down the 1000 px frame, and the buttons start at 659 px. */
+.pp-brief {
+  width: 353px;
+  margin-left: var(--edge);
+  padding: clamp(90px, 36svh, 360px) 0 24px;
+}
+
+.pp-brief-slot {
+  min-height: 299px;
+}
+
+.pp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Glass pills (.glass-button, dock.css, which gives the blur, the white edge and the directional hover), in the frame's
+   button shape. */
+.pp .pp-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: 20px;
+  background: rgba(222, 222, 222, 0.5);
+  color: #000;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+/* Visit Site is the frame's black, with the same hover in a fainter white so the label stays clear. */
+.pp .pp-button--dark {
+  background: var(--pp-ink);
+  color: #fff;
+}
+
+.pp .pp-button--dark::before {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pp-button:focus-visible,
+.pp-reel-dot:focus-visible,
+.pp-reel-toggle:focus-visible,
+.pp-card-head:focus-visible,
+.pp-dot:focus-visible,
+.pp-next-card:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.pp-visual {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--frame) * 5 / 12 + 14px);
+  box-sizing: border-box;
+  padding: clamp(83px, 12.5svh, 125px) 60px clamp(83px, 12.5svh, 125px) 61px;
+  background: var(--pp-panel);
+}
+
+.pp-gallery {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #d9d9d9;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pp-gallery.is-tappable {
+  cursor: pointer;
+}
+
+.pp-gallery-visual {
+  position: absolute;
+  inset: 0;
+}
+
+.pp-gallery-visual img,
+.pp-show img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pp-fade-enter-active,
+.pp-fade-leave-active {
+  transition: opacity 500ms ease;
+}
+
+.pp-fade-enter-from,
+.pp-fade-leave-to {
+  opacity: 0;
+}
+
+/* The pagination: a 24 px frost pill, 24 px up from the image's foot, with 5 px dots. */
+.pp .pp-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 20.5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transform: translateX(-50%);
+}
+
+.pp-dot {
+  display: grid;
+  place-items: center;
+  width: 8px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pp-dot::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.4;
+  transition: opacity 300ms ease;
+}
+
+.pp-dot.is-active::before {
+  opacity: 1;
+}
+
+/* ---- The cards ---- */
+
+.pp-card {
+  --rest: 96px;
+  --open: 307px;
+  height: var(--rest);
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--pp-panel);
+}
+
+.pp-card.is-open {
+  height: auto;
+  min-height: var(--open);
+}
+
+.pp-card-heading {
+  font-size: 17px;
+}
+
+.pp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: var(--rest);
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transition: background-color 300ms ease;
+}
+
+.pp-card-icon img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* The plus art is black and the layers art is white. */
+.pp-card--light .pp-card-icon {
+  background: #fff;
+}
+
+.pp-card--dark .pp-card-icon {
+  background: #000;
+}
+
+.pp-card--dark .pp-card-icon--plus img,
+.pp-card.is-open .pp-card-icon--plus img {
+  filter: invert(1);
+}
+
+.pp-card.is-open .pp-card-icon {
+  background: var(--pp-orange);
+}
+
+.pp-card-body {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 300ms ease;
+}
+
+.pp-card.is-open .pp-card-body {
+  visibility: visible;
+  opacity: 1;
+}
+
+.pp-text {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 15px;
+}
+
+/* The hero's card: 85 px at rest and 283 px open, its synopsis 146 px down and 17 px in. */
+.pp-brief .pp-card {
+  --rest: 85px;
+  --open: 283px;
+}
+
+.pp-brief .pp-card-heading {
+  font-size: 15px;
+}
+
+.pp-brief .pp-card-head {
+  padding-left: 21px;
+}
+
+.pp-brief .pp-card-body {
+  padding: 61px 21px 23px;
+}
+
+/* ---- Details ---- */
+
+/* The headline and the cards share one column, so their left edges line up. The cards open inside a 380 px slot, so the
+   videos keep their place. */
+.pp-details {
+  padding-top: clamp(56px, 7.4vw, 111px);
+}
+
+.pp .pp-headline,
+.pp-cards {
+  width: min(1214px, 100% - 2 * var(--edge), max(81%, 820px));
+  margin-inline: auto;
+}
+
+.pp .pp-headline {
+  font-size: 35px;
+  font-weight: 400;
+}
+
+.pp .pp-headline:last-child {
+  margin-bottom: 64px;
+}
+
+.pp-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 597fr) minmax(0, 594fr);
+  align-items: start;
+  column-gap: 23px;
+  min-height: 380px;
+  margin-top: 22px;
+}
+
+/* What a card holds starts under its icon, in both cards alike. */
+.pp-card--tech .pp-card-body,
+.pp-card--roles .pp-card-body {
+  padding: 8px 18px 25px;
+}
+
+.pp-card--tech .pp-text,
+.pp-card--roles .pp-text {
+  max-width: 420px;
+}
+
+.pp .pp-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 32px;
+}
+
+.pp-roles li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 123px;
+  height: 37px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: rgba(0, 0, 0, 0.8);
+  font-size: 17px;
+}
+
+/* ---- The stack: the hero, then the details with the video, then the closer, each sliding over the one before ---- */
+
+.pp-stack {
+  position: relative;
+  isolation: isolate;
+}
+
+/* A card under another holds once its foot reaches the foot of the screen. It sticks only after its height is known. */
+.pp-layer {
+  --cover: 0;
+  --h: 0px;
+  position: relative;
+}
+
+.pp-stack.is-stacked .pp-layer {
+  position: sticky;
+  top: min(0px, 100svh - var(--h));
+}
+
+.pp-hero {
+  z-index: 0;
+}
+
+.pp-sheet {
+  z-index: 1;
+}
+
+/* The face sinks back and dims as the next card covers it. */
+.pp-face {
+  position: relative;
+  overflow: clip;
+  background: #fff;
+  border-radius: calc(var(--cover) * 20px);
+  transform: scale(calc(1 - var(--cover) * 0.05));
+}
+
+.pp-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: calc(var(--cover) * 0.3);
+  pointer-events: none;
+}
+
+/* Gone once fully covered, so it cannot show round the edges of the card above as that one sinks. */
+.pp-layer.is-covered .pp-face {
+  opacity: 0;
+}
+
+.pp-sheet .pp-face {
+  min-height: 100svh;
+  border-radius: 20px 20px calc(var(--cover) * 20px) calc(var(--cover) * 20px);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.08);
+  transform-origin: 50% calc(100% - 50svh);
+}
+
+/* ---- The videos: the reel on the left, the hero video on the right, 720 by 530 px each on the frame ---- */
+
+.pp-show {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 var(--edge) clamp(56px, 7vw, 106px);
+}
+
+.pp-show.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pp-panel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 530;
+  max-height: 80svh;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #d9d9d9;
+}
+
+.pp-show.is-single .pp-panel {
+  aspect-ratio: 16 / 9;
+}
+
+.pp .pp-show .pp-panel > * {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- The video reel ---- */
+
+.pp-reel {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.pp-reel-slide {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: #e5e5e5 center / cover no-repeat;
+}
+
+.pp-reel-slide:first-child {
+  visibility: visible;
+}
+
+.pp-reel.is-tappable {
+  cursor: pointer;
+}
+
+/* The pagination: the hero's 24 px frost pill of 5 px dots, with a white edge. */
+.pp-reel-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+}
+
+.pp .pp-reel-dots,
+.pp-reel-toggle {
+  box-sizing: border-box;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.pp .pp-reel-dots {
+  display: flex;
+  align-items: center;
+  padding: 0 27px;
+}
+
+.pp-reel-dot {
+  display: grid;
+  place-items: center;
+  width: 8px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pp-reel-dot::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.4;
+  transition: opacity 300ms ease;
+}
+
+.pp-reel-dot.is-active::before {
+  opacity: 1;
+}
+
+/* Pause and play: beside the dots, so they stay centred. Out of sight until wanted, except on touch and while paused. */
+.pp-reel-toggle {
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.pp-reel:hover .pp-reel-toggle,
+.pp-reel-toggle:focus-visible,
+.pp-reel-toggle.is-paused {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .pp-reel-toggle {
+    opacity: 1;
+  }
+}
+
+/* Two bars to pause; a triangle to play. */
+.pp-reel-toggle::before {
+  content: '';
+  box-sizing: content-box;
+  width: 2px;
+  height: 9px;
+  border-inline: 2px solid #fff;
+}
+
+.pp-reel-toggle.is-paused::before {
+  width: 0;
+  height: 0;
+  border-block: 5px solid transparent;
+  border-inline: 8px solid transparent;
+  border-inline-start-color: #fff;
+  border-inline-end-width: 0;
+}
+
+/* With a reel, the closer waits a little before sliding over, so the videos and their pagination hold on screen. */
+@media (min-width: 900px) {
+  .pp-stack.is-stacked.has-reel .pp-next {
+    margin-top: 30svh;
+  }
+}
+
+/* ---- Closer ---- */
+
+.pp-next {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(96px, 23.1svh, 231px);
+  border-radius: 20px 20px 0 0;
+  background: var(--pp-panel);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.08);
+}
+
+.pp .pp-brand {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.pp .pp-availability {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+}
+
+.pp-availability::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-mint);
+}
+
+/* Three cards, 351, 474 and 351 px wide on the frame, sharing a top edge. */
+.pp .pp-next-list {
+  display: grid;
+  grid-template-columns: minmax(0, 351fr) minmax(0, 474fr) minmax(0, 351fr);
+  align-items: start;
+  column-gap: 19px;
+  width: min(1214px, 100% - 2 * var(--edge), max(81%, 820px));
+  margin: clamp(64px, 21.2svh, 212px) auto 0;
+}
+
+.pp-next-card {
+  display: flex;
+  flex-direction: column;
+  color: #000;
+  text-decoration: none;
+  font-weight: 400;
+}
+
+.pp-next-image {
+  display: block;
+  aspect-ratio: 351 / 355;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #d9d9d9;
+}
+
+.pp-next-list li:nth-child(2) .pp-next-image {
+  aspect-ratio: 474 / 404;
+}
+
+.pp-next-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.pp-next-card:hover img {
+  transform: scale(1.03);
+}
+
+.pp-next-title {
+  margin-top: 5px;
+  font-size: 15px;
+}
+
+.pp-next-meta {
+  margin-top: 2px;
+  color: rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+}
+
+.pp-next-title + .pp-next-meta {
+  margin-top: 5px;
+}
+
+.pp .pp-copyright {
+  margin-top: 59px;
+  padding: 0 var(--edge) 20px;
+  font-size: 15px;
+}
+
+/*
+ * Below 900 px: one column. The visual leads, under the shell's wordmark and Lets Connect, then the brief and its buttons,
+ * the cards, the video and the closer. The shell shows the copyright at the foot of the screen, so the page leaves its
+ * own out, and keeps room under the last card for the Menu.
+ */
+@media (max-width: 899px) {
+  .pp {
+    --edge: 12px;
+  }
+
+  .pp-hero .pp-face {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .pp-visual {
+    position: static;
+    order: -1;
+    height: clamp(240px, 100svh - 341px, min(125vw, 640px));
+    padding: 80px var(--edge) 0;
+    background: none;
+    box-sizing: content-box;
+  }
+
+  .pp-gallery {
+    border-radius: 15px;
+  }
+
+  .pp-brief {
+    width: auto;
+    margin: 0;
+    padding: 12px var(--edge) 0;
+  }
+
+  .pp-brief-slot {
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+
+  .pp-brief .pp-card {
+    --rest: 56px;
+    --open: 56px;
+  }
+
+  .pp-brief .pp-card-head {
+    padding-left: 16px;
+  }
+
+  .pp-brief .pp-card-body {
+    padding: 4px 16px 22px;
+  }
+
+  .pp-actions {
+    flex-direction: row;
+  }
+
+  .pp .pp-button {
+    flex: 1;
+    height: 48px;
+    font-size: 13px;
+  }
+
+  .pp-details {
+    padding: 56px 0;
+  }
+
+  .pp .pp-headline,
+  .pp-cards {
+    width: auto;
+    margin-inline: var(--edge);
+  }
+
+  .pp .pp-headline {
+    font-size: 24px;
+  }
+
+  .pp .pp-headline:last-child {
+    margin-bottom: 0;
+  }
+
+  .pp-cards {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+    min-height: 0;
+    margin-top: 24px;
+  }
+
+  .pp-card {
+    --rest: 64px;
+    --open: 64px;
+  }
+
+  .pp-card-heading {
+    font-size: 15px;
+  }
+
+  .pp-card-head {
+    padding: 0 16px;
+  }
+
+  .pp-text {
+    font-size: 13px;
+  }
+
+  .pp-card--tech .pp-card-body,
+  .pp-card--roles .pp-card-body {
+    padding: 0 16px 22px;
+  }
+
+  .pp .pp-roles {
+    gap: 6px;
+    margin-top: 20px;
+  }
+
+  .pp-roles li {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .pp-show {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-bottom: 56px;
+  }
+
+  .pp-panel,
+  .pp-show.is-single .pp-panel {
+    aspect-ratio: 720 / 530;
+    border-radius: 15px;
+  }
+
+  .pp-reel-controls {
+    bottom: 14px;
+  }
+
+  .pp .pp-reel-dots,
+  .pp-reel-toggle {
+    height: 32px;
+    border-radius: 15px;
+  }
+
+  .pp .pp-reel-dots {
+    padding: 0 16px;
+  }
+
+  .pp-reel-dot {
+    width: 16px;
+    height: 30px;
+  }
+
+  .pp-reel-toggle {
+    width: 32px;
+  }
+
+  .pp-next {
+    padding-top: 72px;
+  }
+
+  .pp .pp-brand {
+    font-size: 24px;
+  }
+
+  .pp .pp-next-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+    width: auto;
+    margin: 40px var(--edge) 0;
+    padding-bottom: 150px;
+  }
+
+  .pp-next-image,
+  .pp-next-list li:nth-child(2) .pp-next-image {
+    aspect-ratio: 1;
+    border-radius: 15px;
+  }
+
+  .pp .pp-copyright {
+    display: none;
+  }
+
+  /* The dots are easier to tap on a phone. */
+  .pp .pp-dots {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 15px;
+    bottom: 14px;
+  }
+
+  .pp-dot {
+    width: 16px;
+    height: 32px;
+  }
+}
+
+/* Reduced motion: the three sections simply follow one another (ProjectPage.vue leaves the stack off). */
+@media (prefers-reduced-motion: reduce) {
+  .pp-fade-enter-active,
+  .pp-fade-leave-active,
+  .pp-card-icon,
+  .pp-card-body,
+  .pp-next-image img,
+  .pp-reel-dot::before,
+  .pp-reel-toggle {
+    transition: none;
+  }
+}

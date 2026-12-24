@@ -36,6 +36,22 @@
   pointer-events: none;
 }
 
+/* A project page scrolls under the shell: a fade behind the wordmark, and a solid band behind the divider and footer. */
+.mshell.has-backing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#fafafa, #fafafa) bottom / 100% 42px no-repeat,
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 30%, rgba(255, 255, 255, 0)) top / 100% 84px no-repeat;
+}
+
+.mshell.has-backing.is-white::before {
+  background:
+    linear-gradient(#fff, #fff) bottom / 100% 42px no-repeat,
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 30%, rgba(255, 255, 255, 0)) top / 100% 84px no-repeat;
+}
+
 /* ---- Wordmark ---- */
 
 /* The author's name at the top left, as the Figma frame draws it: the display face at 200, 17 px, in capitals, its two

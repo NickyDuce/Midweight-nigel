@@ -40,6 +40,11 @@ const currentRow = computed<number | null>(() => {
   return null
 })
 
+// On a project page and on Contact the content scrolls under the wordmark and the footer, so the shell backs both
+// (mobile.css). Contact is white to its foot, so its bottom band is white.
+const onProject = computed(() => /^\/work\/[^/]+/.test(route.path))
+const onContact = computed(() => route.path.replace(/\/+$/, '') === '/contact')
+
 // Playing: the track that is loaded, or the first track from Sanity before the player has loaded one.
 const shown = computed(() => track.value ?? props.tracks[0] ?? null)
 const hasTracks = computed(() => props.tracks.length > 0)
@@ -60,7 +65,7 @@ const fallbackCover = '/music/cover-fallback.png'
 </script>
 
 <template>
-  <div class="mshell">
+  <div class="mshell" :class="{'has-backing': onProject || onContact, 'is-white': onContact}">
     <p class="mshell-wordmark"><span>Nigel</span><span>T.W</span></p>
 
     <ConnectMenu :settings="settings" :media="MOBILE" :bridge="false" />

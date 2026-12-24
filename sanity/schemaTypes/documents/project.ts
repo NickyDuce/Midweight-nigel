@@ -70,11 +70,17 @@ export const project = defineType({
       type: 'imageWithAlt',
     }),
     defineField({
+      name: 'heroVideo',
+      title: 'Hero video',
+      type: 'mux.video',
+      description: 'Project page: the video on the right of the pair under the detail cards. When empty, the first of Videos is used.',
+    }),
+    defineField({
       name: 'videos',
       title: 'Videos',
       type: 'array',
       of: [{type: 'mux.video'}],
-      description: 'Optional. Add as many videos as the project needs. Each plays on a loop, muted, with no controls.',
+      description: 'Optional. Add as many videos as the project needs. Each plays on a loop, muted, with no controls. On the project page they rotate on the left, beside the hero video.',
     }),
     defineField({
       name: 'gallery',
@@ -108,6 +114,39 @@ export const project = defineType({
       name: 'visitUrl',
       title: 'Visit link',
       type: 'url',
+    }),
+    defineField({
+      name: 'techStack',
+      title: 'Tech stack',
+      type: 'text',
+      rows: 4,
+      description: 'Project page: the text in the Tech Stack card. The card is left out when this is empty.',
+    }),
+    defineField({
+      name: 'rolesIntro',
+      title: 'Roles introduction',
+      type: 'text',
+      rows: 3,
+      description: 'Project page: the text in the Project Roles card.',
+    }),
+    defineField({
+      name: 'roles',
+      title: 'Roles',
+      type: 'array',
+      of: [{type: 'string'}],
+      description: 'Project page: the labels in the Project Roles card, for example Developer. When empty, Role is used.',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Headline',
+      type: 'string',
+      description: 'Project page: the line above the detail cards. When empty: Work that functions with elegance.',
+    }),
+    defineField({
+      name: 'location',
+      title: 'Location',
+      type: 'string',
+      description: 'Shown with the year under the project title, for example Melb.',
     }),
     defineField({
       name: 'order',

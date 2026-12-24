@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import {nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
+import {nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 
 /*
  * A video that plays while it is on screen. Its Mux player loads the first time it comes near the screen, and it
  * pauses when it leaves, so a video off screen streams nothing. Reduced motion shows the player's poster frame and
- * never plays. Every video on the page shares one import of the player.
+ * never plays. Every video on the page shares one import of the player. `active` false holds it paused (a video of a
+ * reel that is not the one showing), and it starts from the beginning when it turns true again.
  */
-const props = defineProps<{playbackId: string; title: string}>()
+const props = withDefaults(defineProps<{playbackId: string; title: string; active?: boolean}>(), {active: true})
 
-type Playable = HTMLElement & {play?: () => Promise<void>; pause?: () => void}
+type Playable = HTMLElement & {play?: () => Promise<void>; pause?: () => void; currentTime?: number}
 
 const root = ref<HTMLElement | null>(null)
 const player = ref<Playable | null>(null)
@@ -33,9 +34,17 @@ function loadMux(): Promise<unknown> {
 function apply(): void {
   const element = player.value
   if (!element) return
-  if (inView && !reduced) void element.play?.().catch(() => {})
+  if (inView && !reduced && props.active) void element.play?.().catch(() => {})
   else element.pause?.()
 }
+
+watch(
+  () => props.active,
+  (active) => {
+    if (active && player.value) player.value.currentTime = 0
+    apply()
+  },
+)
 
 onMounted(() => {
   const el = root.value

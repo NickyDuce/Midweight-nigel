@@ -85,19 +85,6 @@ html:has(main.work) .nav-veil {
 }
 
 /*
- * The open project: the project page's layout, fixed over the page. Its grey is the frame's #f3f3f3, for the
- * panel, the metadata rows and the music player. The navigation keeps the home page's grey.
- */
-.work-open {
-  --color-grey: #f3f3f3;
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  height: 100vh;
-  background: #fff;
-}
-
-/*
  * The music player on the work page, on every work page: level with the navigation bar, its right edge 20 px
  * from the frame's edge. It sits above the veil (z 10) and below the navigation (z 20), so it stays sharp.
  * Below 900 px it flows under the navigation, as on the other pages.
@@ -123,36 +110,11 @@ main.work > .music {
   }
 }
 
-/* While a project is open the grid, the list and the intro are hidden and cannot be clicked. */
-.work.is-open .work-grid,
-.work.is-open .view-list,
-.work.is-open .work-intro {
-  visibility: hidden;
-}
-
-/* The page scroll stops while a project is open. The project's own scroller takes the wheel. */
-html.work-locked {
-  overflow: hidden;
-}
-
-/* Below 900 px: two columns, the phone shell sits over the page, and the open project flows with the page. */
+/* Below 900 px: two columns, and the phone shell sits over the page. */
 @media (max-width: 899px) {
   .work-grid {
     --tracks: repeat(2, minmax(0, 1fr));
     padding: 80px 20px 48px;
-  }
-
-  .work-open {
-    position: relative;
-    inset: auto;
-    z-index: auto;
-    min-height: 0;
-  }
-
-  .work.is-open .work-grid,
-  .work.is-open .view-list,
-  .work.is-open .work-intro {
-    display: none;
   }
 }
 

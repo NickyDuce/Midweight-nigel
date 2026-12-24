@@ -1,4 +1,4 @@
 <template>
-  <!-- The work collection: the same page as a project, starting at the first project. -->
+  <!-- The work collection: every project's visuals, as a grid or a list. -->
   <ProjectCollection />
 </template>

@@ -32,10 +32,13 @@ function pull(event: MouseEvent, el: HTMLElement, strength: number): {x: number;
   }
 }
 
-export function initMagnetic(): void {
-  if (!window.matchMedia(FINE_POINTER).matches) return
+/** Sets up the magnets inside scope. Returns the function that removes their listeners. */
+export function initMagnetic(scope: ParentNode = document): () => void {
+  if (!window.matchMedia(FINE_POINTER).matches) return () => {}
+  const listeners = new AbortController()
+  const {signal} = listeners
 
-  document.querySelectorAll<HTMLElement>('[data-magnetic-strength]').forEach((magnet) => {
+  scope.querySelectorAll<HTMLElement>('[data-magnetic-strength]').forEach((magnet) => {
     const strength = Number(magnet.dataset.magneticStrength) || 25
     const innerStrength = Number(magnet.dataset.magneticStrengthInner) || strength
     const inner = magnet.querySelector<HTMLElement>('[data-magnetic-inner-target]')
@@ -44,7 +47,7 @@ export function initMagnetic(): void {
     magnet.addEventListener('mouseenter', () => {
       gsap.killTweensOf(magnet)
       if (inner) gsap.killTweensOf(inner)
-    })
+    }, {signal})
 
     magnet.addEventListener('mousemove', (event) => {
       const outer = pull(event, magnet, strength)
@@ -54,11 +57,13 @@ export function initMagnetic(): void {
         const core = pull(event, magnet, innerStrength)
         gsap.to(inner, {x: core.x, y: core.y, duration: 2, ease: 'power4.out', overwrite: 'auto'})
       }
-    })
+    }, {signal})
 
     magnet.addEventListener('mouseleave', () => {
       const targets = inner ? [magnet, inner] : [magnet]
       gsap.to(targets, {x: 0, y: 0, duration: 1.6, ease: 'elastic.out(1, 0.3)', overwrite: 'auto'})
-    })
+    }, {signal})
   })
+
+  return () => listeners.abort()
 }

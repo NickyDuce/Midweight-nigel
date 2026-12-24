@@ -9,6 +9,10 @@ const sanityDataset = process.env.SANITY_DATASET || 'production'
 // Optional. Leave blank for Sanity's API. Set it only to point the build at a proxy or a local mock.
 const sanityApiHost = process.env.SANITY_API_HOST ?? ''
 
+// Optional. Where the contact form POSTs an enquiry as JSON (a form service such as Formspree, or your own function).
+// Without it, Send opens the visitor's email app with their answers filled in.
+const contactEndpoint = process.env.CONTACT_ENDPOINT ?? ''
+
 // Sets the render mode before first paint: WebGL only on wide, pointer-and-hover screens without reduced motion.
 const renderMode = `(function () {
   var q = '(min-width: 1024px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)';
@@ -27,6 +31,7 @@ export default defineNuxtConfig({
     '~/assets/css/dock.css',
     '~/assets/css/project.css',
     '~/assets/css/work.css',
+    '~/assets/css/project-page.css',
     '~/assets/css/about.css',
     '~/assets/css/contact.css',
     '~/assets/css/mobile.css',
@@ -52,6 +57,7 @@ export default defineNuxtConfig({
       sanityProjectId,
       sanityDataset,
       sanityApiHost,
+      contactEndpoint,
     },
   },
   vue: {

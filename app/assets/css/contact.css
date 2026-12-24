@@ -1,271 +1,530 @@
 /*
- * Contact page. Desktop follows the 1500 px Figma frame (node 82:669), in the same frame as the About page:
- * the identity block sits in the left column, the Projects for play and Testimonials columns sit at the
- * one-third and seven-twelfths marks, and the email, Instagram and copyright sit on the bottom edge.
- * The navigation and the Music Player button come from home.css.
+ * Contact page: the multi-step enquiry form with its receipt (ContactForm.vue), after the Figma frames 206:839 and 208:114. Desktop
+ * follows its 1500 x 1000 screens: the question column at 143 px, and the 420 px receipt ending 143 px in from the right,
+ * centred in the height. Below 900 px the receipt sits under the question, between the mobile shell's wordmark and menu.
+ * The class names and data- attributes are the Osmo Supply resource's, which scripts/step-form.ts relies on.
  */
 
 .contact {
-  --frame: min(100vw, 1500px);
-  --edge: 20px;
   position: relative;
-  height: 100vh;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
   background: #fff;
 }
 
-/* Section headings in the Clarenville display face, faded as in the frame. */
-.contact-heading {
-  margin: 0;
-  font-family: var(--font-display);
+/* The navigation lines up with the shell, as on the About page. Below 900 px the mobile shell has its own wordmark. */
+@media (min-width: 900px) {
+  .contact {
+    --edge: 20px;
+  }
+
+  .contact .site-nav {
+    top: 25px;
+    left: var(--edge);
+  }
+}
+
+.contact-body {
+  box-sizing: border-box;
+  width: min(1214px, 100% - 2 * clamp(20px, 9.5vw, 143px));
+  margin: auto;
+  padding: 100px 0;
+}
+
+/* ---- Layout ---- */
+
+.step-form {
+  --ink: #0d0d0f;
+  --card: #fafafa;
+  color: #000;
+  font-family: var(--font-sans);
+  font-weight: 300;
   font-size: 15px;
   line-height: normal;
-  text-transform: uppercase;
-  color: #000;
-  opacity: 0.3;
-  white-space: nowrap;
+  transition: opacity 0.3s ease;
 }
 
-/* Body copy in TWK Lausanne 300, with the tighter leading and tracking of the frame. */
-.contact p {
+/* Hidden until the script has stacked the steps and built the receipt's lines. */
+.step-form:not(.is-ready) {
+  opacity: 0;
+}
+
+.step-form__layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+/* Every step shares one grid cell, so the column keeps the height of the tallest and nothing jumps. */
+.step-form__stage {
+  position: relative;
+  z-index: 1; /* its controls stay above the receipt's blob */
+  display: grid;
+  flex: 0 1 680px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.step-form__step {
+  grid-area: 1 / 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 48px;
+}
+
+.step-form__step[data-step-form-status='inactive'] {
+  visibility: hidden;
+}
+
+/* ---- Question ---- */
+
+.step-form__head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-form__question {
+  max-width: 600px;
   margin: 0;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-.contact-faint {
-  opacity: 0.3;
+.step-form__description {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 17px;
+  line-height: 1.3;
 }
 
-/* Projects for play: the See link is only as wide as its text, so the hover area is the text. */
-.contact-see {
-  width: max-content;
-  align-self: flex-start;
+.step-form__status {
+  max-width: 420px;
 }
 
-.contact-see a {
+.step-form__status:empty {
+  display: none;
+}
+
+/* ---- Text field ---- */
+
+.step-form__field {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  height: 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 28px;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.step-form__field:has(.step-form__input:focus-visible) {
+  outline: 1px solid var(--ink);
+}
+
+.step-form__field:has(.step-form__input[aria-invalid='true']) {
+  outline: 2px solid #c62f17;
+}
+
+.step-form__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: inherit;
-  text-decoration: none;
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+  appearance: none;
 }
 
-.contact-see a:focus-visible {
-  outline: 1px solid #000;
+.step-form__input::placeholder {
+  color: rgba(13, 13, 15, 0.45);
+  opacity: 1;
+}
+
+.step-form__input:autofill {
+  box-shadow: inset 0 0 0 100px var(--card);
+  -webkit-text-fill-color: var(--ink);
+}
+
+.step-form__arrow {
+  display: flex;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #e5e5e5;
+  color: #000;
+  cursor: pointer;
+}
+
+.step-form__arrow-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- Choices ---- */
+
+.step-form__choices {
+  display: flex;
+  width: 100%;
+  flex-flow: wrap;
+  gap: 10px;
+}
+
+/* The black circle behind the letter (::before) grows to fill the whole pill once it is picked, and the letter's circle
+   turns white on top of it. */
+.step-form__choice {
+  position: relative;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px 0 8px;
+  border-radius: 20px;
+  background: var(--card);
+  font-size: 17px;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s ease;
+  cursor: pointer;
+}
+
+.step-form__choice::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: #000;
+  clip-path: circle(20px at 28px 50%);
+  transition: clip-path 0.5s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.step-form__choice:has(.step-form__choice-input:checked) {
+  color: #fff;
+}
+
+.step-form__choice:has(.step-form__choice-input:checked)::before {
+  clip-path: circle(150% at 28px 50%);
+}
+
+.step-form__choice:has(.step-form__choice-input:focus-visible) {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* The preview: one project's visual in an 85 px box that follows the pointer. Its layers slide in and out, masked by overflow. */
-.contact-see-preview {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 5;
-  width: 85px;
-  height: 85px;
-  overflow: hidden;
-  background: var(--color-pink);
+.step-form__choices:has([aria-invalid='true']) .step-form__choice {
+  box-shadow: inset 0 0 0 2px #c62f17;
+}
+
+.step-form__choice-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.step-form__key {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.step-form__choice-input:checked + .step-form__key {
+  background: #fff;
+  color: #000;
+}
+
+/* ---- Buttons ---- */
+
+.step-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.step-form__button {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 40px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.step-form__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.step-form__back {
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.step-form__arrow:focus-visible,
+.step-form__button:focus-visible,
+.step-form__back:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---- Directional hover ---- */
+
+/* A circle grows from the edge the pointer comes in at, and shrinks back toward the edge it leaves by
+   (scripts/directional-hover.ts sets where). It sits under the control's text. Mouse only. */
+.step-form__arrow,
+.step-form__button,
+.step-form__line-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.step-form__hover::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--hover-x, 50%);
+  top: var(--hover-y, 50%);
+  width: var(--hover-size, 200%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(13, 13, 15, 0.07);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.7s cubic-bezier(0.625, 0.05, 0, 1);
   pointer-events: none;
 }
 
-.contact-identity {
+/* On black, the circle is a faint white. */
+.step-form__button::after,
+.step-form__choice:has(.step-form__choice-input:checked)::after {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.step-form__hover.is-hot::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.step-form__hover:disabled::after {
+  display: none;
+}
+
+/* ---- Receipt ---- */
+
+.step-form__receipt {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  width: clamp(300px, 28vw, 420px);
+  flex: none;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 14px 28px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: inset 0 2px 2px 2px rgba(0, 0, 0, 0.2);
+  isolation: isolate;
+}
+
+/* With a mouse the paper is one SVG outline, so a blob can be pulled out of it (scripts/receipt-goo.ts). */
+.step-form__receipt.is-liquid {
+  background: none;
+  box-shadow: none;
+}
+
+.step-form__goo {
   position: absolute;
-  left: 20px;
-  top: 488px;
-  width: 350px;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.step-form__goo-path {
+  fill: var(--card);
+}
+
+.step-form__receipt-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(13, 13, 15, 0.25);
+}
+
+.step-form__receipt-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.step-form__list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.contact-status {
+.step-form__line-button {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: normal;
-  color: #000;
-}
-
-.contact-dot {
-  display: block;
-  width: 6px;
-  height: 6px;
-}
-
-.contact-providing-heading {
-  position: absolute;
-  left: 20px;
-  top: 558px;
-}
-
-.contact-providing {
-  position: absolute;
-  left: 20px;
-  top: 581px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: 1.08;
-  letter-spacing: -0.24px;
-  color: #000;
-  white-space: nowrap;
-}
-
-.contact-providing-item {
-  display: block;
-}
-
-.contact-projects-heading {
-  position: absolute;
-  left: calc(var(--frame) / 3 + 13px);
-  top: 488px;
-}
-
-.contact-projects {
-  position: absolute;
-  left: calc(var(--frame) / 3 + 13px);
-  top: 511px;
-  width: 214px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: 1.08;
-  letter-spacing: -0.24px;
-  color: #000;
-}
-
-.contact-testimonial-heading {
-  position: absolute;
-  left: calc(var(--frame) * 7 / 12 + 9px);
-  top: 488px;
-}
-
-.contact-testimonial {
-  position: absolute;
-  left: calc(var(--frame) * 7 / 12 + 8px);
-  top: 511px;
-  width: 227px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: 1.08;
-  letter-spacing: -0.24px;
-  color: #000;
-}
-
-/* Email and Instagram sit on the bottom edge, 12 px up from it, as on the About page. */
-.contact-email {
-  position: absolute;
-  left: calc(var(--frame) / 3 + 13px);
-  bottom: 12px;
-  display: flex;
-  gap: 20px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: normal;
-  color: #000;
-}
-
-.contact-email-label {
-  text-transform: capitalize;
-}
-
-.contact-email-address {
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: inherit;
-  text-decoration: none;
-  opacity: 0.5;
-  text-transform: lowercase;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
 }
 
-.contact-instagram {
-  position: absolute;
-  left: calc(var(--frame) * 7 / 12 + 8px);
-  bottom: 12px;
+.step-form__line-button:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+
+.step-form__line-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+[data-step-form-line-status='current'] .step-form__line-button {
+  background: rgba(162, 227, 255, 0.6);
+}
+
+.step-form__line-label {
+  flex: none;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.step-form__line-dots {
+  min-width: 16px;
+  flex: 1;
+  border-bottom: 1px dotted rgba(13, 13, 15, 0.4);
+}
+
+.step-form__line-value {
+  max-width: 75%;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.step-form__receipt-foot {
   display: flex;
-  gap: 20px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: normal;
-  color: #000;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0 10px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(13, 13, 15, 0.25);
 }
 
-.contact-instagram .contact-faint {
-  opacity: 0.5;
+.step-form__receipt-foot .step-form__receipt-label {
+  opacity: 0.25;
 }
 
-.contact-copyright {
-  position: absolute;
-  left: 20px;
-  bottom: 12px;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: 15px;
-  line-height: normal;
-  color: #000;
-}
-
-/* The Music Player sits at the same height as on the other pages, in the right column. */
-.contact > .music {
-  left: calc(var(--frame) - var(--edge) - 161px);
-  z-index: 3;
-}
+/* ---- Mobile ---- */
 
 @media (max-width: 899px) {
-  .contact {
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-    display: flex;
+  /* The mobile shell has the wordmark and Lets Connect above, and the Menu and footer below. */
+  .contact-body {
+    width: 100%;
+    margin: 0;
+    padding: 96px 20px 150px;
+  }
+
+  .step-form__layout {
     flex-direction: column;
-    padding: 0 var(--edge) 24px;
+    align-items: stretch;
+    gap: 40px;
   }
 
-  /* The page's own padding already insets the navigation. */
-  .contact > .site-header {
-    --nav-inset: 0px;
+  .step-form__stage {
+    flex: none;
+    align-content: start;
+    transition: height 0.6s cubic-bezier(0.625, 0.05, 0, 1);
   }
 
-  /* On narrow screens the blocks stack in reading order, below the navigation. */
-  .contact-identity,
-  .contact-providing-heading,
-  .contact-providing,
-  .contact-projects-heading,
-  .contact-projects,
-  .contact-testimonial-heading,
-  .contact-testimonial,
-  .contact-email,
-  .contact-instagram,
-  .contact-copyright {
-    position: relative;
-    left: auto;
-    top: auto;
-    bottom: auto;
-    width: auto;
-    margin-top: 24px;
+  .step-form__step {
+    align-self: start;
+    gap: 32px;
   }
 
-  .contact-identity {
-    margin-top: 80px;
+  .step-form__question {
+    font-size: 28px;
   }
 
-  .contact-email,
-  .contact-instagram {
-    flex-wrap: wrap;
+  .step-form__description {
+    font-size: 15px;
   }
 
-  .contact > .music {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin: 24px 0 0 auto;
-    z-index: 1;
+  .step-form__receipt {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-form,
+  .step-form__stage,
+  .step-form__choice::before,
+  .step-form__key,
+  .step-form__hover::after {
+    transition: none;
   }
 }

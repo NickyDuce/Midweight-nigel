@@ -22,6 +22,12 @@ const {interacting} = useDock()
 const route = useRoute()
 const aboutOpen = computed(() => interacting.value && route.path === '/')
 
+// A project page ends with its own copyright line, so the shell's fixed footer is left off it.
+const onProject = computed(() => /^\/work\/[^/]+/.test(route.path))
+
+// Contact shows the email address in the footer.
+const onContact = computed(() => route.path.replace(/\/+$/, '') === '/contact')
+
 // Site Controls holds one item: the music player's pill.
 const controlItems = [{width: 140}]
 </script>
@@ -48,7 +54,7 @@ const controlItems = [{width: 140}]
         </template>
       </DockMenu>
 
-      <SiteFooter :copyright="settings.copyright" :name="settings.ownerShortName" :light="interacting" />
+      <SiteFooter v-if="!onProject" :copyright="settings.copyright" :name="settings.ownerShortName" :light="interacting" :email="onContact ? settings.email : ''" />
     </div>
   </div>
 

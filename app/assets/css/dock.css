@@ -326,6 +326,26 @@
   margin-left: 41px;
 }
 
+/* Contact: the email link, where the Figma frame puts it (513 px in at 1500 wide). It closes up on narrower windows so
+   it stays clear of Site Controls. */
+.shell-footer__email {
+  display: flex;
+  gap: 20px;
+  margin: 0 0 0 clamp(24px, calc(100vw - 810px), 141px);
+}
+
+.shell-footer__email a {
+  color: inherit;
+  opacity: 0.5;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
+}
+
+.shell-footer__email a:hover,
+.shell-footer__email a:focus-visible {
+  opacity: 1;
+}
+
 /* ---- Glass ----
    The Lets Connect and Site Controls pills take the glass recipe (the .glass-button class on each pill): a translucent
    grey with a 20 px blur of what is behind, a faint white edge, and 15 px corners. The recipe's padding is left out:
