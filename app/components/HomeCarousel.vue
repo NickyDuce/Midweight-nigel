@@ -6,10 +6,11 @@ import LiveVideo from './LiveVideo.vue'
 
 /**
  * The phone home: the owner's name and availability, then the projects in one horizontal row that snaps, so the
- * project in the middle of the screen is the one showing. Each project's visuals share one square frame. A tap on the
- * frame shows its next visual, a glass pill of dots shows which one is showing and can be tapped to jump, and the plus
- * opens the project's page. The visuals run in order: the cover, the videos, the gallery and then the sections. A
- * project with no media shows one grey frame. The desktop track (scripts/track.ts) is not used here.
+ * project in the middle of the screen is the one showing. Each project's visuals share one square frame, and a glass
+ * pill of dots shows which one is showing and changes it. A tap on the frame or the plus raises the project's pop-up
+ * over the visual, in glass: its details and a button to its page (Figma frame 184:900). A second tap or a scroll fades
+ * it away. The visuals run in order: the cover, the videos, the gallery and then the sections. A project with no media
+ * shows one grey frame. The desktop track (scripts/track.ts) is not used here.
  */
 const props = defineProps<{projects: Project[]; name: string; availability: string}>()
 
@@ -44,6 +45,63 @@ function show(id: string, index: number): void {
   shown.value = {...shown.value, [id]: index}
 }
 
+/** The project whose pop-up is up, by id. One at a time. */
+const openId = ref<string | null>(null)
+
+function toggle(id: string): void {
+  openId.value = openId.value === id ? null : id
+}
+
+function close(): void {
+  openId.value = null
+}
+
+/** The line under a project's description: what it is and its year, whichever are filled in. */
+function factsOf(project: Project): string {
+  const type = project.projectType || project.categories.join(' / ')
+  return [type, /^\d{4}/.exec(project.date)?.[0]].filter(Boolean).join(' · ')
+}
+
+// A second tap anywhere closes the pop-up. The frames and pluses toggle it themselves. This listens for the click, not
+// the press, so the pop-up is still there to take the tap and it cannot fall through to the frame and reopen it.
+function onClick(event: MouseEvent): void {
+  if (openId.value === null) return
+  if (event.target instanceof Element && event.target.closest('[data-pop-toggle]')) return
+  close()
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') close()
+}
+
+// A scroll closes it too. A swipe counts even where the page has nothing to scroll.
+const SWIPE = 10 // px a finger moves before a touch is a swipe rather than a tap
+let touch: {x: number; y: number} | null = null
+
+function onTouchstart(event: TouchEvent): void {
+  const point = event.touches[0]
+  touch = point ? {x: point.clientX, y: point.clientY} : null
+}
+
+function onTouchmove(event: TouchEvent): void {
+  const point = event.touches[0]
+  if (point && touch && Math.hypot(point.clientX - touch.x, point.clientY - touch.y) > SWIPE) close()
+}
+
+const listeners = new AbortController()
+
+onMounted(() => {
+  const options = {passive: true, signal: listeners.signal}
+  document.addEventListener('click', onClick, {capture: true, signal: listeners.signal})
+  document.addEventListener('keydown', onKeydown, options)
+  document.addEventListener('touchstart', onTouchstart, options)
+  document.addEventListener('touchmove', onTouchmove, options)
+  window.addEventListener('scroll', close, options)
+  window.addEventListener('wheel', close, options)
+})
+
+onBeforeUnmount(() => listeners.abort())
+
 const cards = computed(() =>
   props.projects.map((project) => {
     const visuals = visualsOf(project)
@@ -52,10 +110,6 @@ const cards = computed(() =>
     return {project, visuals, index, visual}
   }),
 )
-
-function next(card: {project: Project; visuals: Visual[]; index: number}): void {
-  show(card.project.id, (card.index + 1) % card.visuals.length)
-}
 
 /**
  * Parallax on the phone: each image drifts against the scroll, so it moves more slowly than its card. A card's position
@@ -109,7 +163,7 @@ onBeforeUnmount(() => {
       </p>
     </div>
 
-    <ul ref="trackEl" class="home-carousel-track" data-lenis-prevent-horizontal>
+    <ul ref="trackEl" class="home-carousel-track" data-lenis-prevent-horizontal @scroll.passive="close">
       <li v-for="card in cards" :key="card.project.id" class="home-carousel-card">
         <div class="home-carousel-frame">
           <div :key="`${card.project.id}-${card.index}`" class="home-carousel-media">
@@ -133,10 +187,24 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="home-carousel-tap"
-            :disabled="card.visuals.length < 2"
-            :aria-label="`Next visual of ${card.project.title}`"
-            @click="next(card)"
+            data-pop-toggle
+            :aria-expanded="openId === card.project.id"
+            :aria-label="`Details of ${card.project.title}`"
+            @click="toggle(card.project.id)"
           ></button>
+
+          <Transition name="hc-pop" :duration="300">
+            <div v-if="openId === card.project.id" class="home-carousel-pop">
+              <div class="home-carousel-pop__card">
+                <p class="home-carousel-pop__title">{{ card.project.title }}</p>
+                <p v-if="card.project.synopsis" class="home-carousel-pop__text">{{ card.project.synopsis }}</p>
+                <p v-if="factsOf(card.project)" class="home-carousel-pop__facts">{{ factsOf(card.project) }}</p>
+              </div>
+              <NuxtLink class="home-carousel-pop__view" :to="`/work/${card.project.slug}`">
+                View project <span aria-hidden="true">→</span>
+              </NuxtLink>
+            </div>
+          </Transition>
 
           <div class="home-carousel-controls">
             <ul class="slider-project-dots">
@@ -155,9 +223,16 @@ onBeforeUnmount(() => {
                 </button>
               </li>
             </ul>
-            <NuxtLink class="home-carousel-plus" :to="`/work/${card.project.slug}`" :aria-label="`Open ${card.project.title}`">
+            <button
+              type="button"
+              class="home-carousel-plus"
+              data-pop-toggle
+              :aria-expanded="openId === card.project.id"
+              :aria-label="`Details of ${card.project.title}`"
+              @click="toggle(card.project.id)"
+            >
               <img :src="plusIcon" alt="" width="14" height="14" />
-            </NuxtLink>
+            </button>
           </div>
         </div>
       </li>
