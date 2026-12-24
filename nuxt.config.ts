@@ -35,6 +35,7 @@ export default defineNuxtConfig({
     '~/assets/css/about.css',
     '~/assets/css/contact.css',
     '~/assets/css/mobile.css',
+    '~/assets/css/page-arc.css',
   ],
   nitro: {
     hooks: {

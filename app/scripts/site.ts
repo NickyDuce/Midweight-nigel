@@ -30,7 +30,9 @@ export function initSite(music: Pick<IntroHooks, 'onMusic' | 'onRelease'> = {}):
     })
 
     // Entrance animation for everything marked data-animate.
-    gsap.from('[data-animate]', {
+    // Arriving through the page transition, the header is already on screen above the glass, so it holds still.
+    const arcing = document.documentElement.classList.contains('is-arcing')
+    gsap.from(arcing ? '[data-animate]:not(.site-header)' : '[data-animate]', {
       opacity: 0,
       y: 16,
       duration: 0.8,

@@ -67,6 +67,11 @@ function must<T extends Element>(root: ParentNode, selector: string): T {
   return el
 }
 
+// The bar is built anew on each page. Through the page transition it stays on screen above the glass, so the state it
+// was in is handed to the next one.
+let carried: State = 'rest'
+const arcing = () => document.documentElement.classList.contains('is-arcing')
+
 /**
  * Mounts the motion on one bar. `root` is the bar; `hoverArea` is the element whose hover and focus count as the
  * pointer being on the navigation. Returns the cleanup, which removes every listener and ticker it added.
@@ -319,6 +324,14 @@ export function mountGooeyNav(root: HTMLElement, hoverArea: HTMLElement): () => 
   on(window, 'resize', measure)
 
   measure()
+  if (arcing() && carried !== 'rest') {
+    setState(carried)
+    gsap.getTweensOf([root, linksInner]).forEach((tween) => tween.progress(1))
+    // The pointer may have left while the pages changed, with no pointerleave to say so.
+    on(window, 'pointermove', () => {
+      if (state === 'hover' && fine && !hoverArea.matches(':hover')) setState('rest')
+    })
+  }
   if (document.fonts?.ready) {
     void document.fonts.ready.then(() => {
       if (!alive) return
@@ -330,6 +343,7 @@ export function mountGooeyNav(root: HTMLElement, hoverArea: HTMLElement): () => 
   }
 
   return () => {
+    carried = arcing() ? state : 'rest'
     alive = false
     off.forEach((remove) => remove())
     gsap.ticker.remove(drawBridge)

@@ -1,0 +1,76 @@
+/*
+ * The page transition (scripts/frost-arc.ts): an arc of frosted glass over the whole screen. While it plays, the
+ * document carries is-arcing, which lifts the navigation, Lets Connect and Site Controls above the glass.
+ */
+.page-arc {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  visibility: hidden;
+}
+
+html.is-arcing .page-arc {
+  visibility: visible;
+}
+
+.page-arc__glass {
+  position: absolute;
+  inset: 0;
+  background: rgba(228, 228, 228, var(--frost, 0.3));
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+
+/* The light along the edge, with a faint shade round it so the arc still reads over a white page. */
+.page-arc__edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 16px rgba(0, 0, 0, 0.16));
+}
+
+.page-arc__edge path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 1.5;
+}
+
+.page-arc__edge .page-arc__glow {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 14;
+  filter: blur(7px);
+}
+
+/* Above the glass: the menus (Lets Connect and Site Controls, and the phone's wordmark) and the navigation. */
+html.is-arcing .shell,
+html.is-arcing .mshell {
+  z-index: 101;
+}
+
+html.is-arcing .site-header {
+  z-index: 102;
+}
+
+/* The rest of the shell stands aside: the hover frost, the About panel, the footers and the phone's backing bands. */
+.shell-footer,
+.mshell-footer,
+.mshell-divider {
+  transition: color 500ms ease, opacity 300ms ease;
+}
+
+html.is-arcing .nav-veil,
+html.is-arcing .about-panel,
+html.is-arcing .shell-footer,
+html.is-arcing .mshell-footer,
+html.is-arcing .mshell-divider,
+html.is-arcing .mshell.has-backing::before {
+  opacity: 0;
+}
+
+html.is-arcing .about-panel {
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
