@@ -4,7 +4,7 @@ import {useNavPanel} from './useNavPanel'
 /**
  * The two vertical menus of the desktop shell: Lets Connect at the top right and Site Controls at the bottom right
  * (DockMenu.vue). Each reports whether it is open. Together with the navigation bar, any of them open means the shell
- * is "interacting": the frost shows, the About panel comes up and the footer turns white.
+ * is "interacting": the frost shows and the About panel comes up.
  */
 export type DockName = 'connect' | 'controls'
 

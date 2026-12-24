@@ -1,12 +1,11 @@
 <script setup lang="ts">
 // The footer on every page: the copyright on the left, the name in the serif face and the year on the right. On Contact
-// the email link takes the name's place, as in the Figma frames. It turns white while the shell is interacting, since
-// the frost behind it is dark then.
-defineProps<{copyright: string; name: string; light: boolean; email?: string}>()
+// the email link takes the name's place, as in the Figma frames.
+defineProps<{copyright: string; name: string; email?: string}>()
 </script>
 
 <template>
-  <footer class="shell-footer" :class="{'is-light': light}">
+  <footer class="shell-footer">
     <p class="shell-footer__copy">{{ copyright }}</p>
     <p v-if="email" class="shell-footer__email">
       <span>Email</span>

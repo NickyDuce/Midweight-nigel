@@ -45,32 +45,6 @@
   z-index: 2;
 }
 
-/*
- * Veil: blurs the page behind the navigation while the pointer is on it. It sits under the
- * navigation, so the navigation and the music player stay sharp.
- */
-.nav-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: rgba(0, 0, 0, 0.5);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: opacity 500ms ease;
-}
-
-.site-header:has(.site-nav:hover) .nav-veil,
-.site-header:has(.site-nav:focus-within) .nav-veil {
-  opacity: 1;
-}
-
-/* The veil also follows the shared open state (useNavPanel), since the drop-down opens in the music player. */
-.nav-veil.is-shown {
-  opacity: 1;
-}
-
 /* Navigation: 350 px wide on the grid. The bar is always on top. Its drop-down opens in the music player (music.css). */
 .site-nav {
   position: absolute;
@@ -718,26 +692,12 @@ a.caption-title:focus-visible {
 
   /*
    * Narrow screens have no hover. The intro panel is closed at rest, and a tap on the bar opens it as a layer
-   * over the page, with the page blurred behind. The hover states above are cancelled here, because a tap sets
-   * them on touch screens, and the tap state below takes their place.
+   * over the page.
    */
-  .site-header:has(.site-nav:hover) .nav-veil,
-  .site-header:has(.site-nav:focus-within) .nav-veil {
-    opacity: 0;
-  }
-
-  .nav-veil {
-    z-index: 2;
-  }
 
   /* Below 900 px Work is a link to the work page, not a drop-down. */
   .nav-work {
     display: none;
-  }
-
-  .site-header:has(.site-nav.is-intro-open) .nav-veil {
-    opacity: 1;
-    pointer-events: auto;
   }
 
   /* The bar and the intro panel are frosted glass while the intro is open: a white veil over the blurred page,
@@ -823,10 +783,6 @@ a.caption-title:focus-visible {
   background: var(--color-grey);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-.site-header:has(.site-nav.is-held) .nav-veil {
-  opacity: 1;
 }
 
 @media (min-width: 900px) {

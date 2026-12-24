@@ -7,7 +7,6 @@ import {fallback} from '../data/fallback'
 import {menuProjects} from '../data/home-projects'
 import type {Project} from '../lib/content'
 import {tilesOf} from '../lib/project-page'
-import {useDock} from '../composables/useDock'
 import type {ListRow, ListVisual, WorkView} from '../scripts/work-view'
 
 /*
@@ -104,7 +103,6 @@ const listRows = computed<ListRow[]>(() =>
 let lenis: Lenis | null = null
 const tick = (time: number) => lenis?.raf(time * 1000)
 
-const {interacting} = useDock()
 
 const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const narrow = (): boolean => window.matchMedia('(max-width: 899px)').matches
@@ -170,8 +168,6 @@ onBeforeUnmount(() => {
 
 <template>
   <main ref="mainEl" class="work" :class="{'is-list': view === 'list'}">
-    <!-- The veil for this page. It sits under the navigation and the music player, which stay sharp. -->
-    <div class="work-veil" :class="{'is-shown': interacting}" aria-hidden="true"></div>
     <SiteNav :owner-name="settings.ownerShortName" current="work" />
 
     <!-- The heading and the view toggle, in the space above the grid and the list. On a phone they sit in the page flow (work.css). -->

@@ -1,16 +1,29 @@
 /*
- * The page transition (scripts/frost-arc.ts): an arc of frosted glass over the whole screen. While it plays, the
- * document carries is-arcing, which lifts the navigation, Lets Connect and Site Controls above the glass.
+ * The frost (scripts/frost-arc.ts): an arc of frosted glass over the whole screen. While any of it shows, the document
+ * carries is-frosted, which lifts the navigation, Lets Connect and Site Controls above it. While a page gives way to
+ * the next, the document carries is-arcing too, which clears the rest of the shell out of the way.
  */
 .page-arc {
   position: fixed;
   inset: 0;
   z-index: 100;
   visibility: hidden;
+  pointer-events: none;
+}
+
+html.is-frosted .page-arc {
+  visibility: visible;
 }
 
 html.is-arcing .page-arc {
-  visibility: visible;
+  pointer-events: auto;
+}
+
+/* By touch there is no pointer to move away, so a tap on the glass closes the menu and reaches nothing behind it. */
+@media (hover: none) {
+  html.is-frosted .page-arc {
+    pointer-events: auto;
+  }
 }
 
 .page-arc__glass {
@@ -44,29 +57,38 @@ html.is-arcing .page-arc {
   filter: blur(7px);
 }
 
-/* Above the glass: the menus (Lets Connect and Site Controls, and the phone's wordmark) and the navigation. */
-html.is-arcing .shell,
-html.is-arcing .mshell {
+/* Above the glass: the menus (Lets Connect and Site Controls, and the phone's wordmark), the About panel, the
+   footers and the navigation. */
+html.is-frosted .shell,
+html.is-frosted .mshell {
   z-index: 101;
 }
 
-html.is-arcing .site-header {
+html.is-frosted .site-header {
   z-index: 102;
 }
 
-/* The rest of the shell stands aside: the hover frost, the About panel, the footers and the phone's backing bands. */
+/* The work page keeps its layers to itself (work.css). It lets go while the frost is up, so its navigation can rise. */
+html.is-frosted main.work {
+  isolation: auto;
+}
+
+/* The phone's backing bands would sit on the glass as white strips. */
+html.is-frosted .mshell.has-backing::before {
+  opacity: 0;
+}
+
+/* Between pages the rest of the shell stands aside: the About panel, the footers and the divider. */
 .shell-footer,
 .mshell-footer,
 .mshell-divider {
-  transition: color 500ms ease, opacity 300ms ease;
+  transition: opacity 300ms ease;
 }
 
-html.is-arcing .nav-veil,
 html.is-arcing .about-panel,
 html.is-arcing .shell-footer,
 html.is-arcing .mshell-footer,
-html.is-arcing .mshell-divider,
-html.is-arcing .mshell.has-backing::before {
+html.is-arcing .mshell-divider {
   opacity: 0;
 }
 

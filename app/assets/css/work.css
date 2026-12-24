@@ -17,36 +17,9 @@ main.work {
   min-height: 100vh;
 }
 
-/* The navigation sits above the veil and the open project. */
+/* The navigation sits above the open project. */
 main.work > .site-header {
   z-index: 20;
-}
-
-/*
- * The veil for the work page. It sits over the grid and the open project (z 5) and under the navigation (z 20) and the
- * music player (z 12), so those two stay sharp while the navigation is open. The shell's own veil is hidden on this
- * page, because it sits above the whole page and would blur the navigation.
- */
-.work-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  opacity: 0;
-  background: rgba(0, 0, 0, 0.5);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: opacity 500ms ease;
-}
-
-main.work:has(.site-nav:hover) .work-veil,
-main.work:has(.site-nav:focus-within) .work-veil,
-.work-veil.is-shown {
-  opacity: 1;
-}
-
-html:has(main.work) .nav-veil {
-  display: none;
 }
 
 /* The grid. The top padding puts the first row where the frame puts it, 443 px down. */

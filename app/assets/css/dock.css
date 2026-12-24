@@ -258,17 +258,6 @@
   visibility: hidden;
 }
 
-/* Where the panel shows, the frost holds while the panel closes and then fades slowly. The footer stays white with it. */
-@media (min-width: 900px) {
-  .nav-veil.has-panel:not(.is-shown) {
-    transition: opacity 1100ms ease 700ms;
-  }
-
-  .nav-veil.has-panel ~ .shell-frame .shell-footer:not(.is-light) {
-    transition: color 700ms ease 900ms;
-  }
-}
-
 .about-panel__label,
 .about-panel__copy {
   position: absolute;
@@ -300,8 +289,7 @@
 
 /* ---- Footer line ---- */
 
-/* Copyright on the left. The name in the serif face, then the year, to the right of it. White while the shell is open,
-   since the frost behind it is dark then. */
+/* Copyright on the left. The name in the serif face, then the year, to the right of it. */
 .shell-footer {
   position: absolute;
   left: var(--edge);
@@ -315,11 +303,6 @@
   letter-spacing: -0.02em;
   white-space: nowrap;
   pointer-events: none;
-  transition: color 500ms ease;
-}
-
-.shell-footer.is-light {
-  color: #fff;
 }
 
 .shell-footer__copy,
