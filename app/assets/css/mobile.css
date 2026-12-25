@@ -205,12 +205,12 @@
   white-space: nowrap;
 }
 
-/* The Playing cover: 36 px, in the circle's column, centred on the Playing row (the fourth row: 47 + 3 × 44 + 2.5). It
+/* The Playing cover: 36 px, in the circle's column, centred on the Playing row (the fifth row: 47 + 4 × 44 + 2.5). It
    shows while the menu is open. */
 .mshell .mshell-cover {
   position: absolute;
   left: -13.5px;
-  bottom: 181.5px;
+  bottom: 225.5px;
   width: 36px;
   height: 36px;
   overflow: hidden;

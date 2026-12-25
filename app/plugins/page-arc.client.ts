@@ -87,4 +87,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook('page:finish', () => {
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(reveal, 120)))
   })
+
+  // The same pane brings in a Journal post (JournalGrid.vue).
+  return {provide: {frostArc: arc}}
 })

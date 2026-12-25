@@ -3,12 +3,12 @@ import {computed, ref, watch} from 'vue'
 import {useNavMenus} from '../composables/useNavMenus'
 import {useNavPanel} from '../composables/useNavPanel'
 
-// The site navigation for the project, work, about and contact pages: the bar only. Its drop-down opens in the About
+// The site navigation for the project, work, about, journal and contact pages: the bar only. Its drop-down opens in the About
 // panel of the desktop shell (AboutPanel.vue), and the frost behind it is the shell's. The bar uses the home page's
 // styles (home.css), so it is the same size and behaves the same wherever it appears.
 const props = defineProps<{
   ownerName: string
-  current: 'about' | 'work' | 'contact'
+  current: 'about' | 'work' | 'journal' | 'contact'
 }>()
 
 const navigation = ref<HTMLElement | null>(null)
@@ -50,7 +50,7 @@ const workHeld = computed(() => held.value && props.current !== 'work')
           :aria-controls="workHeld ? 'work-panel' : undefined"
           @click="clickWork"
         ><StaggerText text="Work," /></button>
-        <NuxtLink to="/contact" class="stagger-link" :class="{'is-current': current === 'contact'}"><StaggerText text="Contact" /></NuxtLink>
+        <NuxtLink to="/journal" class="stagger-link" :class="{'is-current': current === 'journal'}"><StaggerText text="Journal" /></NuxtLink>
       </SiteBar>
     </nav>
   </header>

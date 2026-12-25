@@ -18,4 +18,6 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem('project').title('Projects'),
       S.documentTypeListItem('client').title('Clients'),
       S.documentTypeListItem('track').title('Music tracks'),
+      S.documentTypeListItem('testimonial').title('Testimonials'),
+      S.documentTypeListItem('journalPost').title('Journal'),
     ])

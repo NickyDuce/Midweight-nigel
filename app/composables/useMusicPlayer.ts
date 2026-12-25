@@ -4,8 +4,9 @@ import type {Track} from '../lib/content'
 /*
  * The music player's state, shared by every page. One audio element plays for the whole site, so a track keeps
  * playing as the visitor moves between pages. The element is made in the browser only, the first time a player
- * mounts. The player starts on its own when the first page loads. Browsers allow sound only after the visitor has
- * interacted with the page, so when the start is blocked, it begins at the visitor's next press, click or tap.
+ * mounts. The player starts on its own when the first page loads, muted: the song runs silently until the visitor asks
+ * to hear it, with "With Music" on the opening sequence or by pressing the player. Where a browser blocks even a muted
+ * start, it begins at the visitor's next press, click or tap.
  */
 
 export interface MusicState {
@@ -13,13 +14,11 @@ export interface MusicState {
   index: number
   playing: boolean
   error: boolean
-  /** The opening sequence is on its hold scene: the track is loaded, and nothing plays until the visitor chooses. */
-  holding: boolean
-  /** The visitor's choice on the hold scene. Null when there was none, so the player starts on its own as before. */
-  choice: 'on' | 'off' | null
+  /** The site loads muted, and stays muted until the visitor asks for sound. */
+  muted: boolean
 }
 
-const initialState = (): MusicState => ({tracks: [], index: 0, playing: false, error: false, holding: false, choice: null})
+const initialState = (): MusicState => ({tracks: [], index: 0, playing: false, error: false, muted: true})
 
 let audio: HTMLAudioElement | null = null
 // The track id the audio element holds, so a toggle knows whether to load a track or resume the current one.
@@ -35,7 +34,7 @@ function currentTrack(state: Ref<MusicState>): Track | undefined {
   return state.value.tracks[state.value.index]
 }
 
-// Starts the element. When the browser blocks sound before any interaction, the start waits for the visitor.
+// Starts the element. When the browser blocks the start before any interaction, it waits for the visitor.
 function playAudio(state: Ref<MusicState>) {
   if (!audio) return
   audio.play().catch((error: unknown) => {
@@ -99,6 +98,7 @@ function previous(state: Ref<MusicState>) {
 function createAudio(state: Ref<MusicState>): HTMLAudioElement {
   const el = new Audio()
   el.preload = 'auto'
+  el.muted = state.value.muted
   el.addEventListener('play', () => (state.value.playing = true))
   el.addEventListener('pause', () => (state.value.playing = false))
   el.addEventListener('ended', () => go(state, 1))
@@ -116,9 +116,18 @@ function createAudio(state: Ref<MusicState>): HTMLAudioElement {
   return el
 }
 
+function setMuted(state: Ref<MusicState>, muted: boolean) {
+  state.value.muted = muted
+  if (audio) audio.muted = muted
+}
+
+// A press on the player while it is muted turns the sound on. After that it plays and pauses.
 function toggle(state: Ref<MusicState>) {
   if (!audio) return
-  if (audio.paused) resume(state)
+  if (state.value.muted) {
+    setMuted(state, false)
+    resume(state)
+  } else if (audio.paused) resume(state)
   else audio.pause()
 }
 
@@ -152,39 +161,15 @@ function setTracks(state: Ref<MusicState>, tracks: Track[]) {
     }
   }
   if (!started && s.tracks.length) {
-    // On the hold scene the track is loaded and waits for the visitor's choice.
-    if (s.holding) {
-      if (!loadedId) loadTrack(state, s.index, false)
-    } else {
-      started = true
-      if (!loadedId) loadTrack(state, s.index, s.choice !== 'off')
-    }
-  }
-}
-
-/** The opening sequence has reached its hold: the music waits for the visitor. */
-function hold(state: Ref<MusicState>) {
-  state.value.holding = true
-}
-
-/** The visitor chose on the hold scene: on starts the track, off leaves it paused until the cover is pressed. */
-function decide(state: Ref<MusicState>, on: boolean) {
-  const s = state.value
-  s.holding = false
-  s.choice = on ? 'on' : 'off'
-  if (!s.tracks.length) return
-  started = true
-  if (on) resume(state)
-}
-
-/** The opening sequence did not play, or stopped before the choice: the music starts as it did before the hold. */
-function release(state: Ref<MusicState>) {
-  const s = state.value
-  s.holding = false
-  if (!started && s.tracks.length) {
     started = true
-    if (!loadedId) loadTrack(state, s.index, s.choice !== 'off')
+    if (!loadedId) loadTrack(state, s.index, true)
   }
+}
+
+/** The visitor chose on the opening sequence: With Music turns the sound on, No Music leaves the song muted. */
+function decide(state: Ref<MusicState>, on: boolean) {
+  setMuted(state, !on)
+  if (on) resume(state)
 }
 
 export function useMusicPlayer() {
@@ -199,8 +184,6 @@ export function useMusicPlayer() {
     toggle: () => toggle(state),
     next: () => go(state, 1),
     setTracks: (tracks: Track[]) => setTracks(state, tracks),
-    hold: () => hold(state),
     decide: (on: boolean) => decide(state, on),
-    release: () => release(state),
   }
 }

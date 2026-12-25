@@ -7,9 +7,8 @@ export const fallback = {
     availabilityLabel: 'Now Available',
     email: 'nigel@nofinishline.studio',
     instagramHandle: '@social',
-    linkedinUrl: '',
     copyright: '© 2026 Nigel Tanatswa Wasarirevu All Rights Reserved.',
-    navLabels: ['About', 'Work', 'Contact'],
+    navLabels: ['About', 'Work', 'Journal'],
   },
   about: {
     intro:

@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import gsap from 'gsap'
-import {fetchSiteData} from '../lib/sanity'
 import {fallback} from '../data/fallback'
 
-const config = useRuntimeConfig()
-
-// Same key as the other pages, so the client shares one fetch when it moves between them.
-const {data: cms} = await useAsyncData('site-data', () =>
-  fetchSiteData(String(config.public.sanityProjectId), String(config.public.sanityDataset), String(config.public.sanityApiHost)),
-)
+const {data: cms} = await useSiteData()
 
 const settings = computed(() => cms.value?.settings ?? fallback.settings)
 

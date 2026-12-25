@@ -34,6 +34,7 @@ export default defineNuxtConfig({
     '~/assets/css/project-page.css',
     '~/assets/css/about.css',
     '~/assets/css/contact.css',
+    '~/assets/css/journal.css',
     '~/assets/css/mobile.css',
     '~/assets/css/page-arc.css',
   ],
@@ -46,6 +47,7 @@ export default defineNuxtConfig({
         routes.add('/work')
         routes.add('/about')
         routes.add('/contact')
+        routes.add('/journal')
         for (const project of projects.length ? projects : homeProjects) routes.add(`/work/${project.slug}`)
       },
     },

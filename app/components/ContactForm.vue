@@ -5,6 +5,7 @@ import {initStepForm} from '../scripts/step-form'
 import {initMagnetic} from '../scripts/magnetic'
 import {setDirectionalHover} from '../scripts/directional-hover'
 import {mountReceiptGoo} from '../scripts/receipt-goo'
+import type {Testimonial} from '../lib/content'
 
 // The enquiry form on /contact: six steps with a receipt that fills in (Figma frame 206:839, components 208:114). The behaviour is
 // scripts/step-form.ts, which drives this markup through its data- attributes, and the styles are contact.css.
@@ -13,6 +14,8 @@ const props = defineProps<{
   ownerName: string
   /** Where to POST the enquiry as JSON. With none, Send opens the visitor's email app with the answers filled in. */
   endpoint?: string
+  /** Client quotes for the box under the receipt (desktop). */
+  quotes?: Testimonial[]
 }>()
 
 const projectTypes = ['Website', 'Brand identity', 'Campaign', 'Something else']
@@ -233,22 +236,27 @@ onBeforeUnmount(() => cleanups.splice(0).forEach((stop) => stop()))
           </div>
         </div>
 
-        <div class="step-form__receipt">
-          <div class="step-form__receipt-head">
-            <p class="step-form__receipt-label">Your answers</p>
-            <p class="step-form__receipt-label"><span>Step </span><span data-step-form-current>01</span><span>/</span><span data-step-form-total>06</span></p>
+        <div class="step-form__side">
+          <div class="step-form__receipt">
+            <div class="step-form__receipt-head">
+              <p class="step-form__receipt-label">Your answers</p>
+              <p class="step-form__receipt-label"><span>Step </span><span data-step-form-current>01</span><span>/</span><span data-step-form-total>06</span></p>
+            </div>
+            <ol class="step-form__list">
+              <li data-step-form-line class="step-form__line">
+                <button data-step-form-line-button type="button" class="step-form__line-button step-form__hover">
+                  <span data-step-form-line-label class="step-form__line-label">Name</span>
+                  <span class="step-form__line-dots"></span>
+                  <span data-step-form-line-value class="step-form__line-value">—</span>
+                </button>
+              </li>
+            </ol>
+            <div class="step-form__receipt-foot">
+              <p class="step-form__receipt-label">© 2026 {{ ownerName }}</p>
+            </div>
           </div>
-          <ol class="step-form__list">
-            <li data-step-form-line class="step-form__line">
-              <button data-step-form-line-button type="button" class="step-form__line-button step-form__hover">
-                <span data-step-form-line-label class="step-form__line-label">Name</span>
-                <span class="step-form__line-dots"></span>
-                <span data-step-form-line-value class="step-form__line-value">—</span>
-              </button>
-            </li>
-          </ol>
-          <div class="step-form__receipt-foot">
-            <p class="step-form__receipt-label">© 2026 {{ ownerName }}</p>
+          <div v-if="quotes?.length" class="step-form__quotes">
+            <QuoteLoop :quotes="quotes" />
           </div>
         </div>
       </div>

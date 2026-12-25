@@ -354,6 +354,24 @@
 
 /* ---- Receipt ---- */
 
+/* The receipt, with the client quotes under it. */
+.step-form__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 37px;
+}
+
+/* The light blue box of the frame: 353 px wide, its quotes looping inside. */
+.step-form__quotes {
+  box-sizing: border-box;
+  width: min(353px, 100%);
+  padding: 9px 27px;
+  border-radius: 10px;
+  background: rgba(162, 227, 255, 0.45);
+}
+
 .step-form__receipt {
   position: relative;
   display: flex;
@@ -514,8 +532,17 @@
     font-size: 15px;
   }
 
+  .step-form__side {
+    align-items: stretch;
+  }
+
   .step-form__receipt {
     width: 100%;
+  }
+
+  /* The quotes are on the desktop contact page; the phone has them on its home page. */
+  .step-form__quotes {
+    display: none;
   }
 }
 

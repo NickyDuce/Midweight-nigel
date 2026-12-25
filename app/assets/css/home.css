@@ -294,26 +294,28 @@
 }
 
 /*
- * The cursor label: a frost-glass pill that follows the pointer over each visual. Its text is set by
- * track.ts: Open on a closed card, Expand on an open card, and Close once the card is expanded.
+ * The cursor button: a 40 px square of see-through glass with rounded corners that follows the pointer over each visual.
+ * track.ts sets data-label for the card's state: a + on white to open, a + on blue to expand, an X on white to close.
  */
 .open-plus-btn {
-  display: flex;
-  align-items: center;
-  padding: 6px 26px 6px 27px;
-  border: 0;
-  background: rgba(0, 0, 0, 0.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 200;
-  font-size: 15px;
-  line-height: normal;
-  text-transform: capitalize;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(32px) saturate(1.4);
+  backdrop-filter: blur(32px) saturate(1.4);
+  color: #000;
   cursor: pointer;
   pointer-events: none;
+  transition: background-color 300ms ease;
+}
+
+.open-plus-btn[data-label='expand'] {
+  background: rgba(162, 227, 255, 0.65);
 }
 
 /* Clickable only while the pointer is over a visual, so a hidden label never blocks the image. */
@@ -333,11 +335,21 @@
 }
 
 .open-glyph {
-  display: block;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: normal;
-  white-space: nowrap;
+  display: grid;
+  pointer-events: none;
+}
+
+.open-glyph > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+.open-plus-btn:not([data-label='close']) .open-glyph__close,
+.open-plus-btn[data-label='close'] .open-glyph__plus {
+  opacity: 0;
+  transform: rotate(-45deg);
 }
 
 /* Every visual is a label anchor: the label is placed inside it. */
@@ -365,8 +377,9 @@
 .caption-title {
   min-width: 0;
   overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 13px;
   line-height: 20px;
   color: #000;
   white-space: nowrap;
@@ -392,35 +405,36 @@ a.caption-title:focus-visible {
 .tag {
   flex: none;
   margin-left: 5px;
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 13px;
   line-height: 20px;
   color: #000;
   opacity: 0.5;
   white-space: nowrap;
 }
 
-/* Closes an open project. It is shown only in the open state, at the end of the caption row. */
+/* Closes an open project: an X on white glass at the end of the caption row, shown only in the open state. */
 .close-btn {
   display: none;
   flex: none;
-  align-items: center;
-  height: 36px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   margin-left: auto;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--color-cocoa);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 15px;
-  line-height: 1;
-  white-space: nowrap;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: blur(32px) saturate(1.4);
+  backdrop-filter: blur(32px) saturate(1.4);
+  color: #000;
   cursor: pointer;
 }
 
 .is-open .close-btn {
-  display: inline-flex;
+  display: inline-grid;
 }
 
 /* Synopsis sits under the caption and shows only on the hot slide. */
@@ -430,10 +444,11 @@ a.caption-title:focus-visible {
   top: calc(100% + 57px);
   width: 361px;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 14px;
   line-height: 1.35;
-  color: #000;
+  color: rgba(0, 0, 0, 0.6);
   opacity: 0;
   pointer-events: none;
   transition: opacity 320ms ease 120ms;
@@ -577,8 +592,9 @@ a.caption-title:focus-visible {
 
 .shot-heading {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
   line-height: 1.35;
   color: #000;
 }
@@ -1169,6 +1185,16 @@ html:has(.intro:not([hidden])) main.home > :not(.intro) {
   .home-carousel-intro {
     margin: 0;
     text-align: center;
+  }
+
+  /* The client quotes, as the frame sets them: 15 px, the name under them small and faint. */
+  .home-carousel-quote {
+    padding: 0 40px;
+  }
+
+  .home-carousel-quote .quote-loop__by {
+    font-size: 10px;
+    opacity: 0.6;
   }
 
   .home-carousel-name {

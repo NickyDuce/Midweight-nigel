@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
-import {fetchSiteData} from '../lib/sanity'
 import type {Project, Slide} from '../lib/content'
 import {fallback} from '../data/fallback'
 import {homeProjects} from '../data/home-projects'
@@ -9,14 +8,12 @@ import {useNavPanel} from '../composables/useNavPanel'
 import {initSite} from '../scripts/site'
 import {introWillPlay} from '../scripts/intro'
 import {useMusicPlayer} from '../composables/useMusicPlayer'
-
-const config = useRuntimeConfig()
+import {useTestimonials} from '../composables/useTestimonials'
 
 // Sanity content when available, otherwise the fallback copy from the Notion page.
-const {data: cms} = await useAsyncData('site-data', () =>
-  fetchSiteData(String(config.public.sanityProjectId), String(config.public.sanityDataset), String(config.public.sanityApiHost)),
-)
+const {data: cms} = await useSiteData()
 const settings = computed(() => cms.value?.settings ?? fallback.settings)
+const quotes = useTestimonials(() => cms.value?.testimonials)
 const about = computed(() => cms.value?.about ?? fallback.about)
 
 // Work holds the project list open on hover or click on wide screens. A second click goes to the work page.
@@ -28,7 +25,6 @@ const nav = handlers(navigation)
 
 // On a visit that plays the opening sequence, the music waits for the visitor's choice on its hold scene.
 const music = useMusicPlayer()
-if (import.meta.client && introWillPlay()) music.hold()
 
 useHead({
   title: computed(() => settings.value.ownerShortName),
@@ -60,7 +56,7 @@ const projectList = computed<Project[]>(() =>
 // Motion and WebGL start after mount, on the client only.
 let stopSite: (() => void) | undefined
 onMounted(() => {
-  stopSite = initSite({onMusic: music.decide, onRelease: music.release})
+  stopSite = initSite({onMusic: music.decide})
 })
 onBeforeUnmount(() => stopSite?.())
 </script>
@@ -106,7 +102,7 @@ onBeforeUnmount(() => stopSite?.())
             :aria-controls="workHeld ? 'work-panel' : undefined"
             @click="clickWork"
           ><StaggerText text="Work," /></button>
-          <NuxtLink to="/contact" class="stagger-link"><StaggerText text="Contact" /></NuxtLink>
+          <NuxtLink to="/journal" class="stagger-link"><StaggerText text="Journal" /></NuxtLink>
         </SiteBar>
       </nav>
     </header>
@@ -148,6 +144,7 @@ onBeforeUnmount(() => stopSite?.())
       :projects="projectList"
       :name="settings.ownerFullName || fallback.settings.ownerFullName"
       :availability="settings.availabilityLabel || fallback.settings.availabilityLabel"
+      :quotes="quotes"
     />
   </main>
 </template>

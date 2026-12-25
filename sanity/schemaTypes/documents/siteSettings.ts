@@ -47,13 +47,6 @@ export const siteSettings = defineType({
       description: 'Placeholder until confirmed.',
     }),
     defineField({
-      name: 'linkedinUrl',
-      title: 'LinkedIn URL',
-      type: 'url',
-      description: 'Full profile link, for example https://www.linkedin.com/in/... Empty keeps Linked-In unavailable on the site.',
-      validation: (rule) => rule.uri({scheme: ['http', 'https']}),
-    }),
-    defineField({
       name: 'copyright',
       title: 'Copyright line',
       type: 'string',
@@ -63,7 +56,7 @@ export const siteSettings = defineType({
       title: 'Navigation labels',
       type: 'array',
       of: [{type: 'string'}],
-      initialValue: ['About', 'Work', 'Contact'],
+      initialValue: ['About', 'Work', 'Journal'],
     }),
   ],
   preview: {

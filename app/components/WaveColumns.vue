@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The work grid. On phones every tile takes part in the scroll wave: as the page scrolls, the wave bends each
-// tile in 3D, with the design brief's settings and a phase shift between the columns. Wider screens, and
-// reduced motion, show the plain grid with no transforms. A tile is a link, so a tap on a bent tile opens its
-// project.
+// tile in 3D, with the design brief's settings and a phase shift between the columns. On wider screens with a mouse,
+// hovering a tile sends a wavy bounce through it and its neighbours (the Osmo Wavy Marquee's sine wave, centred on
+// the hovered tile); the grid's layout does not change. Reduced motion shows the plain grid with no transforms.
+// A tile is a link, so a tap on a bent tile opens its project.
 import {nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import gsap from 'gsap'
 
@@ -118,16 +119,131 @@ function setActive(on: boolean): void {
   }
 }
 
+/*
+ * The hover ripple. Each tile rides a sine wave that travels outward from the hovered tile and fades with distance.
+ * It bounces high as the pointer arrives, settles to a gentle swell while it rests, and flattens when it leaves. Tiles
+ * are placed from the layout, not hit-tested, so a tile moving under the pointer cannot make the ripple flicker.
+ */
+const RIPPLE = {
+  lift: 0.08, // wave height as a share of the hovered tile's height
+  max: 26, // and never more than this, in px, so rows do not touch
+  length: 640, // px from one crest to the next
+  reach: 430, // px at which a neighbour moves about a third as much
+  beats: 1.1, // waves per second
+  bounce: 1, // height as the pointer arrives
+  rest: 0.32, // height while it stays
+}
+
+interface Box {
+  el: HTMLElement
+  x: number
+  y: number
+  w: number
+  h: number
+}
+let boxes: Box[] = []
+const level = {value: 0}
+const centre = {x: 0, y: 0}
+let aim: Box | null = null
+let clock = 0
+let ripple = false
+// The wave is dying away after the pointer left the tiles.
+let releasing = false
+let rippling = false
+let swell: gsap.core.Timeline | null = null
+
+function measureBoxes(): void {
+  const el = grid.value
+  if (!el) return
+  boxes = Array.from(el.children)
+    .filter((child): child is HTMLElement => child instanceof HTMLElement)
+    .map((child) => ({el: child, x: child.offsetLeft, y: child.offsetTop, w: child.offsetWidth, h: child.offsetHeight}))
+}
+
+function rippleTick(_time: number, deltaMs: number): void {
+  if (!aim || grid.value?.offsetWidth === 0) return endRipple()
+  clock += deltaMs / 1000
+  // The centre of the wave glides to the hovered tile, so moving between tiles never jumps.
+  const ease = 1 - Math.exp(-(deltaMs / 1000) * 9)
+  centre.x += (aim.x + aim.w / 2 - centre.x) * ease
+  centre.y += (aim.y + aim.h / 2 - centre.y) * ease
+  const amp = Math.min(aim.h * RIPPLE.lift, RIPPLE.max) * level.value
+  for (const box of boxes) {
+    const distance = Math.hypot(box.x + box.w / 2 - centre.x, box.y + box.h / 2 - centre.y)
+    const falloff = Math.exp(-((distance / RIPPLE.reach) ** 2))
+    const phase = clock * RIPPLE.beats * Math.PI * 2 - (distance / RIPPLE.length) * Math.PI * 2
+    gsap.set(box.el, {y: -Math.sin(phase) * amp * falloff})
+  }
+}
+
+function endRipple(): void {
+  if (!rippling) return
+  rippling = false
+  gsap.ticker.remove(rippleTick)
+  releasing = false
+  swell?.kill()
+  level.value = 0
+  aim = null
+  for (const box of boxes) gsap.set(box.el, {clearProps: 'transform'})
+}
+
+function hover(box: Box): void {
+  if (aim?.el === box.el && !releasing) return
+  releasing = false
+  if (!rippling) {
+    rippling = true
+    clock = 0
+    centre.x = box.x + box.w / 2
+    centre.y = box.y + box.h / 2
+    gsap.ticker.add(rippleTick)
+  }
+  aim = box
+  swell?.kill()
+  swell = gsap
+    .timeline()
+    .to(level, {value: RIPPLE.bounce, duration: 0.3, ease: 'power2.out'})
+    .to(level, {value: RIPPLE.rest, duration: 1.2, ease: 'power2.inOut'})
+}
+
+function onPointermove(event: PointerEvent): void {
+  if (!ripple || event.pointerType !== 'mouse') return
+  const el = grid.value
+  if (!el) return
+  if (!rippling) measureBoxes()
+  const frame = el.getBoundingClientRect()
+  const x = event.clientX - frame.left
+  const y = event.clientY - frame.top
+  const box = boxes.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)
+  if (box) return hover(box)
+  // In a gap between tiles the wave carries on; well clear of them all, it dies away.
+  const clear = boxes.every((b) => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)) > 80)
+  if (clear) release()
+}
+
+function release(): void {
+  if (!rippling || releasing) return
+  releasing = true
+  swell?.kill()
+  swell = gsap.timeline({onComplete: endRipple}).to(level, {value: 0, duration: 0.7, ease: 'power2.out'})
+}
+
 // The queries and the observer exist only in the browser: the page is also rendered on the server, where there is no window.
 let narrowQuery: MediaQueryList | undefined
 let reducedQuery: MediaQueryList | undefined
 let resizeObserver: ResizeObserver | undefined
-const update = (): void => setActive(!!narrowQuery?.matches && !reducedQuery?.matches)
+const update = (): void => {
+  endRipple()
+  ripple = !narrowQuery?.matches && !reducedQuery?.matches
+  setActive(!!narrowQuery?.matches && !reducedQuery?.matches)
+}
 
 // A new set of tiles changes the layout, so the offsets are measured again once the grid has rendered.
 watch(
   () => props.tiles,
-  () => void nextTick(measure),
+  () => {
+    endRipple()
+    void nextTick(measure)
+  },
 )
 
 onMounted(() => {
@@ -148,11 +264,12 @@ onBeforeUnmount(() => {
   reducedQuery?.removeEventListener('change', update)
   resizeObserver?.disconnect()
   setActive(false)
+  endRipple()
 })
 </script>
 
 <template>
-  <div ref="grid" class="work-grid">
+  <div ref="grid" class="work-grid" @pointermove="onPointermove" @pointerleave="release">
     <a
       v-for="tile in tiles"
       :key="tile.key"

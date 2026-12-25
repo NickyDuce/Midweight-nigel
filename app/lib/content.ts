@@ -248,3 +248,73 @@ export function buildSlides(cards: HomeCard[], projects: Project[]): Slide[] {
   })
   return rows.map((row) => row.slide)
 }
+
+/** A client's testimonial. projectSlug is set when the quote belongs to one project. */
+export interface Testimonial {
+  id: string
+  quote: string
+  name: string
+  date: string
+  projectSlug: string
+}
+
+/** One thing in a Journal post's carousel: an image, or a public Mux video with its width over height. */
+export type JournalVisual = {kind: 'image'; image: ImageMedia} | {kind: 'video'; playbackId: string; aspect: number}
+
+/** A post in the Journal collection: the hero image on the grid, and the images and videos that follow it. */
+export interface JournalPost {
+  id: string
+  title: string
+  description: string
+  date: string
+  hero: ImageMedia
+  media: JournalVisual[]
+}
+
+export function toTestimonial(raw: Record<string, any>): Testimonial | null {
+  const quote = String(raw.quote ?? '').trim()
+  if (!quote) return null
+  return {
+    id: String(raw._id),
+    quote,
+    name: String(raw.name ?? '').trim(),
+    date: String(raw.date ?? ''),
+    projectSlug: String(raw.projectSlug ?? ''),
+  }
+}
+
+/** Mux writes a video's shape as text, for example 16:9. */
+function aspectOf(ratio: unknown): number {
+  const [w, h] = String(ratio ?? '').split(':').map(Number)
+  return w && h ? w / h : 16 / 9
+}
+
+/** A post with no hero image is left out, as the grid has nothing to show for it. */
+export function toJournalPost(raw: Record<string, any>, builder: ImageBuilder | null): JournalPost | null {
+  const hero = toImage(raw.heroImage, builder)
+  if (!hero) return null
+  const media = ((raw.media ?? []) as Array<Record<string, any>>).flatMap((item): JournalVisual[] => {
+    if (item?._type === 'mux.video') {
+      const video = toVideo(item)
+      return video ? [{kind: 'video', playbackId: video.playbackId, aspect: aspectOf(item.ratio)}] : []
+    }
+    const image = toImage(item, builder)
+    return image ? [{kind: 'image', image}] : []
+  })
+  return {
+    id: String(raw._id),
+    title: String(raw.title ?? ''),
+    description: String(raw.description ?? ''),
+    date: String(raw.date ?? ''),
+    hero,
+    media,
+  }
+}
+
+/** A date from Sanity (YYYY-MM-DD) as the month and year, for example Dec 2026. Read from the text, so no time zone moves it. */
+export function monthYear(date: string): string {
+  const match = /^(\d{4})-(\d{2})/.exec(date)
+  if (!match) return ''
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(match[2]) - 1]
+  return month ? `${month} ${match[1]}` : ''
+}

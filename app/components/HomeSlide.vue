@@ -54,12 +54,13 @@ const tag = computed(() => props.project?.categories.join(' / ') ?? '')
         <button
           type="button"
           class="close-btn"
+          aria-label="Close"
           data-close
           data-magnetic-strength="24"
           data-magnetic-strength-inner="12"
           :tabindex="copy ? -1 : undefined"
         >
-          <span data-magnetic-inner-target>Close</span>
+          <span data-magnetic-inner-target><GlyphIcon name="close" /></span>
         </button>
       </div>
       <p class="synopsis">{{ project.synopsis }}</p>

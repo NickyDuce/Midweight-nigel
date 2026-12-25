@@ -2,7 +2,6 @@
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
 import gsap from 'gsap'
 import Lenis from 'lenis'
-import {fetchSiteData} from '../lib/sanity'
 import {fallback} from '../data/fallback'
 import {menuProjects} from '../data/home-projects'
 import type {Project} from '../lib/content'
@@ -15,12 +14,7 @@ import type {ListRow, ListVisual, WorkView} from '../scripts/work-view'
  * row share a top edge. A tile links to its project's page (ProjectPage.vue).
  */
 
-const config = useRuntimeConfig()
-
-// Same key as the home page, so the two pages share one fetch when the client moves between them.
-const {data: cms} = await useAsyncData('site-data', () =>
-  fetchSiteData(String(config.public.sanityProjectId), String(config.public.sanityDataset), String(config.public.sanityApiHost)),
-)
+const {data: cms} = await useSiteData()
 
 const settings = computed(() => cms.value?.settings ?? fallback.settings)
 const about = computed(() => cms.value?.about ?? fallback.about)

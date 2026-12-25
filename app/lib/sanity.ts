@@ -5,11 +5,15 @@ import {
   toAboutMedia,
   toAboutSection,
   toCard,
+  toJournalPost,
+  toTestimonial,
   toProject,
   toTrack,
   type AboutMedia,
   type AboutSection,
   type HomeCard,
+  type JournalPost,
+  type Testimonial,
   type Project,
   type Slide,
   type Track,
@@ -25,9 +29,11 @@ export type SiteData = {
   cards: HomeCard[]
   slides: Slide[]
   tracks: Track[]
+  testimonials: Testimonial[]
+  journal: JournalPost[]
 }
 
-const empty: SiteData = {settings: null, about: null, media: [], aboutSections: [], clients: [], projects: [], cards: [], slides: [], tracks: []}
+const empty: SiteData = {settings: null, about: null, media: [], aboutSections: [], clients: [], projects: [], cards: [], slides: [], tracks: [], testimonials: [], journal: []}
 
 // Mux video fields: the playback ID, policy and status of the Mux asset a video points to.
 const videoItem = `{"playbackId": asset->playbackId, "policy": asset->data.playback_ids[0].policy, "status": asset->status}`
@@ -59,6 +65,18 @@ export const TRACKS_QUERY = `*[_type == "track" && defined(audio.asset)] | order
   _id, title, artist, "audioUrl": audio.asset->url, cover{..., alt}
 }`
 
+// Client testimonials, newest first.
+export const TESTIMONIALS_QUERY = `*[_type == "testimonial" && defined(quote)] | order(date desc){
+  _id, quote, name, date, "projectSlug": project->slug.current
+}`
+
+// Journal posts, newest first.
+export const JOURNAL_QUERY = `*[_type == "journalPost" && defined(heroImage.asset)] | order(date desc){
+  _id, title, description, date,
+  heroImage{..., alt, caption},
+  media[]{..., "playbackId": asset->playbackId, "policy": asset->data.playback_ids[0].policy, "ratio": asset->data.aspect_ratio}
+}`
+
 /**
  * Loads site content from Sanity. Without a project ID it returns empty content, so the page
  * builds with the fallback copy and works before Sanity is set up.
@@ -77,13 +95,15 @@ export async function fetchSiteData(projectId: string, dataset: string, apiHost 
   })
 
   try {
-    const [settings, about, clients, projects, cards, tracks] = await Promise.all([
+    const [settings, about, clients, projects, cards, tracks, testimonials, journal] = await Promise.all([
       client.fetch(`*[_type == "siteSettings"][0]`),
       client.fetch(ABOUT_QUERY),
       client.fetch(`*[_type == "client"] | order(name asc){ name, url }`),
       client.fetch(PROJECTS_QUERY),
       client.fetch(CARDS_QUERY),
       client.fetch(TRACKS_QUERY),
+      client.fetch(TESTIMONIALS_QUERY),
+      client.fetch(JOURNAL_QUERY),
     ])
 
     const builder = createImageBuilder(projectId, dataset)
@@ -105,6 +125,10 @@ export async function fetchSiteData(projectId: string, dataset: string, apiHost 
       tracks: (tracks as Array<Record<string, any>>)
         .map((t) => toTrack(t, builder))
         .filter((t): t is Track => t !== null),
+      testimonials: (testimonials as Array<Record<string, any>>).map(toTestimonial).filter((t): t is Testimonial => t !== null),
+      journal: (journal as Array<Record<string, any>>)
+        .map((post) => toJournalPost(post, builder))
+        .filter((post): post is JournalPost => post !== null),
     }
   } catch (error) {
     console.warn('Sanity fetch failed, using fallback content.', error)

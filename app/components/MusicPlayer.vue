@@ -33,14 +33,18 @@ const marqueeStyle = computed(() => ({'--marquee-duration': `${Math.max(6, title
 
 const coverLabel = computed(() => {
   if (!shown.value) return 'No tracks yet'
+  if (state.value.muted) return `Turn sound on: ${shown.value.title}`
   return state.value.playing ? `Pause ${shown.value.title}` : `Play ${shown.value.title}`
 })
+
+// Sound the visitor can hear: the player shows as playing only then.
+const audible = computed(() => state.value.playing && !state.value.muted)
 
 const fullTitle = computed(() => (shown.value ? titleText.value : undefined))
 </script>
 
 <template>
-  <div class="player" :class="{'is-playing': state.playing, 'is-empty': !hasTracks}" :title="fullTitle">
+  <div class="player" :class="{'is-playing': audible, 'is-empty': !hasTracks, 'is-muted': hasTracks && state.muted}" :title="fullTitle">
     <button type="button" class="player-cover" :disabled="!hasTracks" :aria-label="coverLabel" @click="toggle">
       <span class="player-wash" aria-hidden="true"></span>
       <img
@@ -51,7 +55,8 @@ const fullTitle = computed(() => (shown.value ? titleText.value : undefined))
         alt=""
       />
       <svg class="player-glyph" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-        <path v-if="state.playing" d="M2 1h3v10H2zM7 1h3v10H7z" />
+        <path v-if="audible" d="M2 1h3v10H2zM7 1h3v10H7z" />
+        <path v-else-if="state.muted" d="M1 4h2.2L6 1.5v9L3.2 8H1zM7.4 4.4l.8-.8L9.5 4.9l1.3-1.3.8.8L10.3 6l1.3 1.6-.8.8L9.5 7.1 8.2 8.4l-.8-.8L8.7 6z" />
         <path v-else d="M2.5 1 11 6l-8.5 5z" />
       </svg>
     </button>

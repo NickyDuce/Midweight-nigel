@@ -23,8 +23,6 @@ export interface IntroHooks {
   onEnd?: () => void
   /** Called once, on the hold scene, with the visitor's choice for the music player. */
   onMusic?: (on: boolean) => void
-  /** Called when the sequence does not play, or stops before the choice, so the music goes back to its default. */
-  onRelease?: () => void
 }
 
 /** Whether the sequence plays on this visit: it has not played yet this session, and motion is allowed. */
@@ -62,12 +60,10 @@ export function initIntro(hooks: IntroHooks = {}): () => void {
   const name = intro?.querySelector<HTMLElement>('[data-intro-name]') ?? null
   const arcWrap = intro?.querySelector<HTMLElement>('[data-arc-scroll-transition]') ?? null
   if (!intro || !name || !arcWrap) {
-    hooks.onRelease?.()
     return () => {}
   }
   if (!introWillPlay()) {
     intro.hidden = true
-    hooks.onRelease?.()
     return () => {}
   }
   played = true
@@ -219,7 +215,6 @@ export function initIntro(hooks: IntroHooks = {}): () => void {
     if (toggle) gsap.set(toggle, {clearProps: 'opacity,visibility'})
     if (chrome.length) gsap.set(chrome, {autoAlpha: 1})
     if (footerCopy.length) gsap.set(footerCopy, {clearProps: 'clipPath,transform'})
-    if (!decided) hooks.onRelease?.()
-    if (!ended) hooks.onEnd?.()
+        if (!ended) hooks.onEnd?.()
   }
 }

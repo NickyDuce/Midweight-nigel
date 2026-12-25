@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
 import gsap from 'gsap'
-import type {ImageMedia, Project, VideoMedia} from '../lib/content'
+import type {ImageMedia, Project, Testimonial, VideoMedia} from '../lib/content'
 import LiveVideo from './LiveVideo.vue'
 
 /**
- * The phone home: the owner's name and availability, then the projects in one horizontal row that snaps, so the
- * project in the middle of the screen is the one showing. Each project's visuals share one square frame, and a glass
- * pill of dots shows which one is showing and changes it. A tap on the frame or the plus raises the project's pop-up
+ * The phone home: client quotes on a loop (the owner's name and availability until there are some), then the projects
+ * in one horizontal row that snaps, so the project in the middle of the screen is the one showing. Each project's
+ * visuals share one square frame, which moves on to the next by itself; a glass pill of dots shows which one is showing
+ * and changes it. A tap on the frame or the plus raises the project's pop-up
  * over the visual, in glass: its details and a button to its page (Figma frame 184:900). A second tap or a scroll fades
  * it away. The visuals run in order: the cover, the videos, the gallery and then the sections. A project with no media
  * shows one grey frame. The desktop track (scripts/track.ts) is not used here.
  */
-const props = defineProps<{projects: Project[]; name: string; availability: string}>()
+const props = defineProps<{projects: Project[]; name: string; availability: string; quotes: Testimonial[]}>()
 
 const plusIcon = '/graphics/plus-rest.svg'
 const availabilityDot = '/graphics/Availability Status _ available.svg'
@@ -43,10 +44,38 @@ const shown = ref<Record<string, number>>({})
 
 function show(id: string, index: number): void {
   shown.value = {...shown.value, [id]: index}
+  autoRestart()
 }
 
 /** The project whose pop-up is up, by id. One at a time. */
 const openId = ref<string | null>(null)
+
+/*
+ * The card in the middle of the row moves on to its next visual every HOLD milliseconds. It waits while a pop-up is up,
+ * while the tab is hidden and, with reduced motion, altogether. A tap on a dot starts the wait again.
+ */
+const HOLD = 4000
+let auto: ReturnType<typeof setInterval> | undefined
+let autoOn = false
+
+function advance(): void {
+  const track = trackEl.value
+  if (!track || !phone?.matches || openId.value !== null || document.hidden) return
+  const row = track.getBoundingClientRect()
+  const middle = row.left + row.width / 2
+  const at = Array.from(track.querySelectorAll<HTMLElement>('.home-carousel-card')).findIndex((card) => {
+    const r = card.getBoundingClientRect()
+    return r.left <= middle && r.right >= middle
+  })
+  const card = cards.value[at]
+  if (!card || card.visuals.length < 2) return
+  shown.value = {...shown.value, [card.project.id]: (card.index + 1) % card.visuals.length}
+}
+
+function autoRestart(): void {
+  clearInterval(auto)
+  if (autoOn) auto = setInterval(advance, HOLD)
+}
 
 function toggle(id: string): void {
   openId.value = openId.value === id ? null : id
@@ -146,16 +175,20 @@ onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   phone = window.matchMedia('(max-width: 899px)')
   gsap.ticker.add(tickDrift)
+  autoOn = true
+  autoRestart()
 })
 
 onBeforeUnmount(() => {
   gsap.ticker.remove(tickDrift)
+  clearInterval(auto)
 })
 </script>
 
 <template>
   <section class="home-carousel" aria-label="Projects" data-animate>
-    <div class="home-carousel-intro">
+    <QuoteLoop v-if="quotes.length" class="home-carousel-quote" :quotes="quotes" />
+    <div v-else class="home-carousel-intro">
       <p class="home-carousel-name">{{ name }}</p>
       <p v-if="availability" class="home-carousel-status">
         <img :src="availabilityDot" alt="" width="6" height="6" />

@@ -92,6 +92,14 @@
   }
 }
 
+.player.is-muted .player-glyph {
+  opacity: 1;
+}
+
+.player.is-muted .player-art {
+  opacity: 0.35;
+}
+
 .player.is-empty .player-glyph {
   opacity: 0.35;
 }

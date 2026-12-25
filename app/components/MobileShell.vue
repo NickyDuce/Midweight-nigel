@@ -6,10 +6,10 @@ import {useMusicPlayer} from '../composables/useMusicPlayer'
 
 // The shell below 900 px (mobile.css). There is no core bar. The wordmark sits at the top left, Lets Connect at the top
 // right, and the Menu at the bottom right. The Menu is the same kind of menu as Site Controls on desktop: it opens a
-// stack of Work, About and Playing over its pill, with the same motion. Lets Connect is the same menu as on desktop.
-// There is no Contact link here, and no About panel. Both menus stay fixed on every page.
+// stack of Work, About, Journal and Playing over its pill, with the same motion. Lets Connect is the same menu as on
+// desktop, and holds the way to Contact. There is no About panel. Both menus stay fixed on every page.
 const props = defineProps<{
-  settings: Pick<typeof fallback.settings, 'ownerShortName' | 'email' | 'copyright' | 'instagramHandle' | 'linkedinUrl'>
+  settings: Pick<typeof fallback.settings, 'ownerShortName' | 'email' | 'copyright' | 'instagramHandle'>
   tracks: Track[]
 }>()
 
@@ -27,8 +27,8 @@ watch(
   (tracks) => setTracks(tracks),
 )
 
-// Home, Work, About, then Playing, from the toggle outward: the first item sits nearest the Menu pill.
-const menuItems = [{width: 124}, {width: 124}, {width: 124}, {width: 124}]
+// Home, Work, About, Journal, then Playing, from the toggle outward: the first item sits nearest the Menu pill.
+const menuItems = [{width: 124}, {width: 124}, {width: 124}, {width: 124}, {width: 124}]
 
 // The item of the current page, which the circle rests beside and which takes the blue while the menu is open. A trailing
 // slash on the path (/about/) is the same page as /about.
@@ -37,6 +37,7 @@ const currentRow = computed<number | null>(() => {
   if (path === '/') return 0
   if (path === '/work' || path.startsWith('/work/')) return 1
   if (path === '/about') return 2
+  if (path === '/journal') return 3
   return null
 })
 
@@ -52,11 +53,12 @@ const hasTracks = computed(() => props.tracks.length > 0)
 const playingLabel = computed(() => {
   if (!shown.value) return 'No tracks yet'
   if (state.value.error) return 'Can’t play this track'
-  return shown.value.title
+  return state.value.muted ? `Muted · ${shown.value.title}` : shown.value.title
 })
 
 const playLabel = computed(() => {
   if (!shown.value) return 'No tracks yet'
+  if (state.value.muted) return `Turn sound on: ${shown.value.title}`
   return state.value.playing ? `Pause ${shown.value.title}` : `Play ${shown.value.title}`
 })
 
@@ -106,6 +108,15 @@ const fallbackCover = '/music/cover-fallback.png'
           :aria-current="currentRow === 2 ? 'page' : undefined"
         >
           About
+        </NuxtLink>
+        <NuxtLink
+          v-else-if="index === 3"
+          to="/journal"
+          class="dock__link"
+          :class="{'is-current': currentRow === 3}"
+          :aria-current="currentRow === 3 ? 'page' : undefined"
+        >
+          Journal
         </NuxtLink>
         <button
           v-else

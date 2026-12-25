@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import {fetchSiteData} from './lib/sanity'
 import {fallback} from './data/fallback'
 import {menuProjects} from './data/home-projects'
 
@@ -11,12 +10,8 @@ useHead({
   },
 })
 
-const config = useRuntimeConfig()
-
-// The site-wide data for the shell: the menus, the About panel and the footer. Same key as the pages, so it is fetched once.
-const {data: cms} = await useAsyncData('site-data', () =>
-  fetchSiteData(String(config.public.sanityProjectId), String(config.public.sanityDataset), String(config.public.sanityApiHost)),
-)
+// The site-wide data for the shell: the menus, the About panel and the footer.
+const {data: cms} = await useSiteData()
 const settings = computed(() => cms.value?.settings ?? fallback.settings)
 const about = computed(() => cms.value?.about ?? fallback.about)
 const tracks = computed(() => cms.value?.tracks ?? [])

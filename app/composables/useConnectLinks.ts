@@ -2,17 +2,14 @@ import {computed, onBeforeUnmount, ref} from 'vue'
 
 /**
  * The Lets Connect links, shared by the desktop shell (SiteShell.vue) and the mobile shell (MobileShell.vue): the
- * Instagram address, the LinkedIn link from the site settings, and the email copy with its "Copied" word.
+ * Instagram address and the email copy with its "Copied" word.
  */
 export function useConnectLinks(
-  settings: () => {instagramHandle?: string; email: string; linkedinUrl?: string},
+  settings: () => {instagramHandle?: string; email: string},
 ) {
   const instagramUrl = computed(
     () => `https://instagram.com/${String(settings().instagramHandle ?? '').replace(/^@/, '')}`,
   )
-
-  // The LinkedIn link comes from the site settings. Until a URL is entered there, the item stays unavailable.
-  const linkedinUrl = computed(() => String(settings().linkedinUrl ?? '').trim())
 
   const copied = ref(false)
   let copiedTimer: ReturnType<typeof setTimeout> | undefined
@@ -31,5 +28,5 @@ export function useConnectLinks(
 
   onBeforeUnmount(() => clearTimeout(copiedTimer))
 
-  return {instagramUrl, linkedinUrl, copied, copyEmail}
+  return {instagramUrl, copied, copyEmail}
 }

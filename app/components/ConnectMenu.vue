@@ -3,11 +3,11 @@ import type {fallback} from '../data/fallback'
 import {useConnectLinks} from '../composables/useConnectLinks'
 import {DESKTOP_GEOMETRY, type DockGeometry} from '../scripts/dock-goo'
 
-// Lets Connect: Instagram, Email (copies the address) and Linked-In, down from the toggle. The desktop shell and the
+// Lets Connect: Instagram, Email (copies the address) and Connect (the contact page), down from the toggle. The desktop shell and the
 // mobile shell both render it, each with its own media query and geometry.
 const props = withDefaults(
   defineProps<{
-    settings: Pick<typeof fallback.settings, 'email' | 'instagramHandle' | 'linkedinUrl'>
+    settings: Pick<typeof fallback.settings, 'email' | 'instagramHandle'>
     media: string
     geometry?: DockGeometry
     bridge?: boolean
@@ -15,7 +15,7 @@ const props = withDefaults(
   {geometry: () => DESKTOP_GEOMETRY, bridge: true},
 )
 
-const {instagramUrl, linkedinUrl, copied, copyEmail} = useConnectLinks(() => props.settings)
+const {instagramUrl, copied, copyEmail} = useConnectLinks(() => props.settings)
 
 // The three items, top to bottom. Their widths come from their content, as the core bar's pills do.
 const items = [{}, {}, {}]
@@ -32,8 +32,7 @@ const items = [{}, {}, {}]
           <span :class="{'is-hidden': !copied}">Copied</span>
         </span>
       </button>
-      <a v-else-if="linkedinUrl" class="dock__link" :href="linkedinUrl" target="_blank" rel="noopener">Linked-In</a>
-      <span v-else class="dock__link is-disabled">Linked-In</span>
+      <NuxtLink v-else class="dock__link" to="/contact">Connect</NuxtLink>
     </template>
   </DockMenu>
 </template>

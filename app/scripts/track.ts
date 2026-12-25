@@ -18,7 +18,6 @@
 import gsap from 'gsap'
 import {CustomEase} from 'gsap/CustomEase'
 import Lenis from 'lenis'
-import {swapGlyph} from './expand'
 
 const DESKTOP_QUERY = '(min-width: 900px)'
 /** How quickly the track catches up with its target. Higher is snappier. */
@@ -100,18 +99,18 @@ const boxOf = (card: Card): Box => ({
 /** A card's state: closed, open (its own width, taller), or expanded (six columns). */
 type CardState = 'closed' | 'open' | 'expanded'
 
-/** The text of each visual's cursor label, by the state of its card. */
-const LABEL: Record<CardState, string> = {closed: 'Open', open: 'Expand', expanded: 'Close'}
+/** The icon of each visual's cursor button, by the state of its card. */
+const LABEL: Record<CardState, string> = {closed: 'open', open: 'expand', expanded: 'close'}
 
 function stateOf(slide: HTMLElement): CardState {
   if (!slide.classList.contains('is-open')) return 'closed'
   return slide.classList.contains('is-expanded') ? 'expanded' : 'open'
 }
 
-/** Writes the label text on every visual of a slide, to match the slide's state. */
-function paintLabels(slide: HTMLElement, instant = false): void {
-  const text = LABEL[stateOf(slide)]
-  slide.querySelectorAll<HTMLElement>('.open-glyph').forEach((glyph) => swapGlyph(glyph, text, instant))
+/** Sets the button on every visual of a slide to match the slide's state. CSS crossfades the icon and the colour. */
+function paintLabels(slide: HTMLElement): void {
+  const label = LABEL[stateOf(slide)]
+  slide.querySelectorAll<HTMLElement>('.open-plus-btn').forEach((button) => (button.dataset.label = label))
 }
 
 /** Stops any open or close move on a slide and clears its inline styles, so the next move starts from rest. */
@@ -122,7 +121,7 @@ function settleSlide(slide: HTMLElement): void {
   gsap.killTweensOf(targets)
   gsap.set(targets, {clearProps: 'transform,opacity,height,width,marginLeft'})
   slide.classList.remove('is-open', 'is-expanded')
-  paintLabels(slide, true)
+  paintLabels(slide)
 }
 
 export function initTrack(): () => void {
@@ -213,11 +212,11 @@ export function initTrack(): () => void {
    * wraps between copies, so a copy that comes into view must already be in the same state as the
    * slide the reader acted on.
    */
-  function setState(slide: HTMLElement, state: CardState, instant = true): void {
+  function setState(slide: HTMLElement, state: CardState): void {
     for (const copy of copiesOf(slide)) {
       copy.classList.toggle('is-open', state !== 'closed')
       copy.classList.toggle('is-expanded', state === 'expanded')
-      paintLabels(copy, instant)
+      paintLabels(copy)
     }
   }
 
@@ -519,7 +518,7 @@ export function initTrack(): () => void {
 
     const card = cardOf(slide)
     if (!card || !(desktop.matches && !reduceMotion.matches)) {
-      setState(slide, 'expanded', false)
+      setState(slide, 'expanded')
       return
     }
 
@@ -527,7 +526,7 @@ export function initTrack(): () => void {
     const beforeMargin = parseFloat(getComputedStyle(card.zoom).marginLeft)
     gsap.killTweensOf(card.zoom)
     // The class change widens the card at once, so the tween starts from the width it had.
-    setState(slide, 'expanded', false)
+    setState(slide, 'expanded')
     const after = boxOf(card)
     const afterMargin = parseFloat(getComputedStyle(card.zoom).marginLeft)
     gsap.fromTo(

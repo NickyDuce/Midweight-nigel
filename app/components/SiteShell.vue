@@ -9,7 +9,7 @@ import {useDock} from '../composables/useDock'
 // the page and under the navigation bar and the intro. Below 900 px the desktop shell is hidden (mobile.css), and
 // MobileShell.vue takes its place.
 const props = defineProps<{
-  settings: Pick<typeof fallback.settings, 'ownerShortName' | 'email' | 'copyright' | 'instagramHandle' | 'linkedinUrl'>
+  settings: Pick<typeof fallback.settings, 'ownerShortName' | 'email' | 'copyright' | 'instagramHandle'>
   intro: string
   tracks: Track[]
   projects: Project[]

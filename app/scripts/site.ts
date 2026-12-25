@@ -8,10 +8,10 @@ import {initTrack} from './track'
 
 /**
  * Starts the home page motion. Call once, after mount, on the client only. Returns a function
- * that stops the smooth scroll loop when the page unmounts. The music hooks take the visitor's choice on the opening
- * sequence's hold scene, and the release when the sequence does not play.
+ * that stops the smooth scroll loop when the page unmounts. The music hook takes the visitor's choice on the opening
+ * sequence's hold scene.
  */
-export function initSite(music: Pick<IntroHooks, 'onMusic' | 'onRelease'> = {}): () => void {
+export function initSite(music: Pick<IntroHooks, 'onMusic'> = {}): () => void {
   const cleanups: Array<() => void> = []
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let lenis: Lenis | undefined
