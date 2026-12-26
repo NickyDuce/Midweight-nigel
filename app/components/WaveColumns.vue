@@ -121,7 +121,7 @@ function setActive(on: boolean): void {
 
 /*
  * The hover ripple. Each tile rides a sine wave that travels outward from the hovered tile and fades with distance.
- * It bounces high as the pointer arrives, settles to a gentle swell while it rests, and flattens when it leaves. Tiles
+ * It bounces softly as the pointer arrives, settles to a gentle swell while it rests, and flattens when it leaves. Tiles
  * are placed from the layout, not hit-tested, so a tile moving under the pointer cannot make the ripple flicker.
  */
 const RIPPLE = {
@@ -130,8 +130,8 @@ const RIPPLE = {
   length: 640, // px from one crest to the next
   reach: 430, // px at which a neighbour moves about a third as much
   beats: 1.1, // waves per second
-  bounce: 1, // height as the pointer arrives
-  rest: 0.32, // height while it stays
+  bounce: 0.5, // height as the pointer arrives
+  rest: 0.2, // height while it stays
 }
 
 interface Box {
@@ -201,7 +201,7 @@ function hover(box: Box): void {
   swell?.kill()
   swell = gsap
     .timeline()
-    .to(level, {value: RIPPLE.bounce, duration: 0.3, ease: 'power2.out'})
+    .to(level, {value: RIPPLE.bounce, duration: 0.45, ease: 'sine.out'})
     .to(level, {value: RIPPLE.rest, duration: 1.2, ease: 'power2.inOut'})
 }
 
