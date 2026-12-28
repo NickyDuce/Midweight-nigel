@@ -7,7 +7,7 @@ import {CustomEase} from 'gsap/CustomEase'
  * A card of the project page, as in the Figma frames: a title row with an icon on a circle, which opens the card. At rest
  * the card is its title row; open, it is at least --open tall and shows its content. The height is driven by GSAP and then
  * handed back to the CSS, so a resize never leaves a stale height behind. The sizes come from --rest and --open
- * (project-page.css).
+ * (project-page.css)
  */
 const props = defineProps<{id: string; title: string; icon: 'plus' | 'layers'; tone: 'light' | 'dark'}>()
 const emit = defineEmits<{toggle: [open: boolean]}>()
